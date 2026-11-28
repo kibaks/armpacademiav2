@@ -73,6 +73,23 @@ export class PostgresAuthStore {
   }
   throw Error('Authentication transaction unavailable');
  }
+ async primeExistingProfiles(){
+  await this.initialize();
+  const saved=(await this.pool.query("SELECT data FROM academia_auth_documents WHERE namespace='authMigration' AND id='initial-v1'")).rows[0]?.data;
+  if(saved)return saved.profiles as number;
+  const source=this.source();
+  const profiles=await bounded<any>(source.collection('users').limit(501).get());
+  if(profiles.docs.length>500)throw Error('Recovery migration requires pagination');
+  const accounts=profiles.docs.length?await bounded<any>(source.getAll(...profiles.docs.map((doc:any)=>source.collection('authAccounts').doc(doc.id)))):[];
+  const rows:any[]=[];
+  profiles.docs.forEach((doc:any,index:number)=>{rows.push({namespace:'users',id:doc.id,data:doc.data()},{namespace:'authAccounts',id:doc.id,data:accounts[index].exists?accounts[index].data():null});});
+  rows.push({namespace:'authMigration',id:'initial-v1',data:{profiles:profiles.docs.length,createdAt:Date.now()}});
+  const payload=JSON.stringify(rows);
+  if(Buffer.byteLength(payload)>8*1024*1024)throw Error('Recovery migration requires smaller batches');
+  // One atomic insert; never overwrite newer credentials, MFA settings or account renewals.
+  await this.pool.query('INSERT INTO academia_auth_documents(namespace,id,data) SELECT namespace,id,data FROM jsonb_to_recordset($1::jsonb) AS seed(namespace text,id text,data jsonb) ON CONFLICT DO NOTHING',[payload]);
+  return profiles.docs.length as number;
+ }
  async health(){
   await this.initialize();await this.pool.query('SELECT 1');
   if(Date.now()-this.lastCleanup>600000){
@@ -95,4 +112,4 @@ export function authenticationDb():ReturnType<typeof services>['db']{
 }
 export function authenticationServices(){return {...services(),db:authenticationDb()};}
 
-export async function authStorageHealth(){if(!postgresAuthConfigured())return {ready:false,provider:'firestore'};authenticationDb();await store!.health();return {ready:true,provider:'postgres'};}
+export async function authStorageHealth(){if(!postgresAuthConfigured())return {ready:false,provider:'firestore'};authenticationDb();await store!.health();try{const profiles=await store!.primeExistingProfiles();return {ready:true,provider:'postgres',recoveryReady:true,recoveryProfiles:profiles};}catch{console.warn('[Authentication database] initial recovery snapshot pending');return {ready:true,provider:'postgres',recoveryReady:false};}}

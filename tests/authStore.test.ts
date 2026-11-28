@@ -24,3 +24,17 @@ test('Postgres commits auth state independently, rolls back and consumes OTP ato
   await assert.rejects(db.runTransaction(async(tx:any)=>{tx.set({namespace:'untrusted',id:'x'},{role:'super_admin'});}),/Cross-store/);
  }finally{await sql.close();}
 });
+
+test('initial recovery snapshot is atomic and cannot overwrite newer credentials',async()=>{
+ const sql=new PGlite();let offline=false;
+ const profiles=[{id:'alice',data:()=>({id:'alice',twoFactorEnabled:false})},{id:'bob',data:()=>({id:'bob',twoFactorEnabled:true})}];
+ const source={collection:(name:string)=>({limit:()=>({get:async()=>{if(offline)throw Error('offline');return {docs:profiles};}}),doc:(id:string)=>({id,get:async()=>({exists:true,data:()=>({version:1})})})}),getAll:async()=>profiles.map(()=>({exists:true,data:()=>({version:1})}))};
+ const client={query:(q:string,v?:any[])=>sql.query(q,v),release:()=>{}};const store=new PostgresAuthStore({...client,connect:async()=>client} as any,()=>source);
+ try{
+  await store.collection('authAccounts').doc('alice').set({version:9,passwordHash:'newer'});
+  assert.equal(await store.primeExistingProfiles(),2);offline=true;
+  assert.equal((await store.collection('authAccounts').doc('alice').get()).data().version,9);
+  assert.equal((await store.collection('users').doc('bob').get()).data().twoFactorEnabled,true);
+  assert.equal(await store.primeExistingProfiles(),2,'completed migration does not need Firestore again');
+ }finally{await sql.close();}
+});
