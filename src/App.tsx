@@ -141,6 +141,9 @@ export default function App() {
   const pendingMedia = useRef<{ uid: string; patch: Partial<UserProfile> } | null>(null);
   const sessionGeneration = useRef(0);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [limitedService,setLimitedService]=useState(false);
+  useEffect(()=>{const limited=(event:Event)=>{if((event as CustomEvent).detail?.uid===auth.currentUser?.uid)setLimitedService(true);};window.addEventListener('academia-limited-service',limited);return()=>window.removeEventListener('academia-limited-service',limited);},[]);
+  useEffect(()=>{if(!isAuthenticated)setLimitedService(false);},[isAuthenticated]);
   const [isSessionLocked, setIsSessionLocked] = useState(() => sessionStorage.getItem('academia-session-locked') === '1');
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(() => new URLSearchParams(window.location.search).get('reactivate') === '1');
   const [pendingCourseForAuth, setPendingCourseForAuth] = useState<CourseModule | null>(null);
@@ -298,7 +301,7 @@ export default function App() {
           else if (session.code !== 'PROFILE_REQUIRED') showToast(session.error || 'Session indisponible.');
           return;
         }
-        const profile = await getOrInitUserProfile(user);
+        const profile = await getOrInitUserProfile(user,undefined,session.profile);
         if (!active() || session.uid !== user.uid) return;
         lastSessionUid = user.uid;
         setCurrentRole(profile.role);
@@ -510,7 +513,7 @@ export default function App() {
     }
     const session = await response.json();
     setInitiationDeadline(session.initiation?.required && typeof session.initiation.expiresAt === 'number' ? { uid: user.uid, expiresAt: session.initiation.expiresAt, enforced: session.initiation.enforced === true } : null);
-    try { profile = await getOrInitUserProfile(user); }
+    try { profile = await getOrInitUserProfile(user,undefined,session.profile); }
     catch (error) { showToast(error instanceof Error ? error.message : 'Profil Firebase indisponible.'); return false; }
     if (auth.currentUser !== user || generation !== sessionGeneration.current) return false;
     sessionStorage.removeItem('academia-session-locked');
@@ -917,6 +920,7 @@ export default function App() {
       
       {/* Institutional Preloader */}
       <InstitutionalPreloader isLoading={isAppLoading} statusText={preloaderStatus} />
+      {isAuthenticated && limitedService && <div role="status" className="fixed bottom-4 left-4 right-4 z-[80] mx-auto max-w-2xl rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 shadow-lg">Service limité : vous pouvez consulter les cours disponibles. Les modifications non confirmées ne sont pas enregistrées.</div>}
       {isAuthenticated && <EngineStartupNotice key={storedProfile.id} userId={storedProfile.id} />}
 
       {/* Toast Notification */}

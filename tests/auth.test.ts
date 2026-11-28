@@ -54,7 +54,7 @@ const server = app.listen(0, '127.0.0.1');
 await new Promise<void>(resolve => server.once('listening', resolve));
 const base = `http://127.0.0.1:${(server.address() as any).port}/api`;
 const request = (path: string, token?: string, body?: any) => {
-  if (token) records.set(`authSessions/${token}`, { uid: token, role: 'particulier', authTime: signInTime, expiresAt: Date.now() + 60000, version: 0 });
+  if (token) records.set(`authSessions/${token}`, { uid: token, role: 'particulier', authTime: signInTime, issuedAt:Date.now(), lastActivityAt:Date.now(), expiresAt: Date.now() + 60000, version: 0 });
   return originalFetch(base + path, { method: body === undefined ? 'GET' : 'POST', headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), 'Content-Type': 'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
 };
 after(() => { server.close(); mock.restoreAll(); delete process.env.RESEND_API_KEY; delete process.env.AUTH_EMAIL_FROM; delete process.env.INITIATION_ENFORCE_DEADLINE; });

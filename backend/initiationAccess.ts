@@ -1,3 +1,4 @@
+import { authenticationServices, postgresAuthConfigured, bounded } from './authStore.js';
 import { authEmailConfigured } from './authEmail.js';
 import { services } from './services.js';
 import { validatedStage } from '../shared/learnerProgression.js';
@@ -5,17 +6,31 @@ import { INITIATION_WINDOW_MS, initiationWindowExpired } from '../shared/initiat
 type LearnerIdentity = { uid: string; role?: string };
 export async function readInitiationAccess(identity: LearnerIdentity) {
   if (['super_admin', 'dfat_admin', 'formateur'].includes(identity.role || '')) return { required: false, expired: false, expiresAt: null, stage: undefined };
-  const db = services().db;
+  const db = authenticationServices().db;
   const profile = await db.collection('users').doc(identity.uid).get();
   if (!profile.exists) return { required: false, expired: false, expiresAt: null, stage: undefined };
-  const attempts = await db.collection('levelTestAttempts').where('profileId', '==', identity.uid).get();
-  const stage = validatedStage(attempts.docs.map(d => d.data()));
+  let stage: ReturnType<typeof validatedStage>;
+  if (postgresAuthConfigured()) {
+    const cacheRef=db.collection('authLearningStage').doc(identity.uid), cached=(await cacheRef.get()).data();
+    const known=['Initiation','Approfondi','Avancé'].includes(cached?.stage);
+    if(known && Date.now()-cached!.checkedAt<30000) stage=cached!.stage;
+    else {
+      try {
+        const attempts=await bounded(services().db.collection('levelTestAttempts').where('profileId','==',identity.uid).get(),1800);
+        stage=validatedStage(attempts.docs.map(d=>d.data()));
+        await cacheRef.set({stage,checkedAt:Date.now()});
+      } catch { stage=known?cached!.stage:'Initiation'; }
+    }
+  } else {
+    const attempts = await db.collection('levelTestAttempts').where('profileId', '==', identity.uid).get();
+    stage = validatedStage(attempts.docs.map(d => d.data()));
+  }
   const completed = stage !== 'Initiation';
   const ref = db.collection('authAccounts').doc(identity.uid);
   const existing = (await ref.get()).data();
   // Legacy accounts use the identity provider’s server-owned creation date.
   // Editable profile dates never control access.
-  const registeredAt = Number.isFinite(existing?.registeredAt) ? existing!.registeredAt as number : Date.parse((await services().auth.getUser(identity.uid)).metadata.creationTime);
+  const registeredAt = Number.isFinite(existing?.registeredAt) ? existing!.registeredAt as number : Date.parse((await authenticationServices().auth.getUser(identity.uid)).metadata.creationTime);
   if (!Number.isFinite(registeredAt) || registeredAt > Date.now()) throw new Error('registration-date-unavailable');
   return db.runTransaction(async tx => {
     const current = (await tx.get(ref)).data();

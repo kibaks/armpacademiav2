@@ -87,6 +87,7 @@ export interface FirestoreErrorInfo {
 }
 
 export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null): never {
+  if(auth.currentUser)window.dispatchEvent(new CustomEvent('academia-limited-service',{detail:{uid:auth.currentUser.uid}}));
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
@@ -349,11 +350,12 @@ export async function fetchTutorHistoryFromFirestore(userId: string): Promise<an
 }
 
 // Fetch user profile from Firestore with fallback
-export async function getOrInitUserProfile(user: FirebaseUser, fallbackRole: UserRole = 'cgpmp_member'): Promise<UserProfile> {
+export async function getOrInitUserProfile(user: FirebaseUser, fallbackRole: UserRole = 'cgpmp_member', verifiedFallback?:UserProfile): Promise<UserProfile> {
   const path = `users/${user.uid}`;
   try {
     const userDocRef = doc(db, 'users', user.uid);
-    const snap = await getDoc(userDocRef);
+    let timer:ReturnType<typeof setTimeout>;
+    const snap = await Promise.race([getDoc(userDocRef),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new Error('Profile source unavailable')),2500);})]).finally(()=>clearTimeout(timer!));
 
     if (snap.exists()) {
       const profile = normalizeStorageUrls(snap.data()) as UserProfile;
@@ -365,6 +367,15 @@ export async function getOrInitUserProfile(user: FirebaseUser, fallbackRole: Use
       throw new Error('Complétez votre inscription pour créer votre profil.');
     }
   } catch (error) {
+    const {authenticatedFetch}=await import('./lib/adminApi');
+    let profile=verifiedFallback;
+    if(!profile){const response=await authenticatedFetch('/api/auth/session');const session=await response.json();if(response.ok)profile=session.profile;}
+    if(auth.currentUser===user && profile?.id===user.uid){
+      const claims=await user.getIdTokenResult();
+      if(profile.role!==claims.claims.role)throw new Error('Les permissions du compte ont changé. Reconnectez-vous.');
+      window.dispatchEvent(new CustomEvent('academia-limited-service',{detail:{uid:user.uid}}));
+      return normalizeStorageUrls(profile) as UserProfile;
+    }
     handleFirestoreError(error, OperationType.GET, path);
   }
 }
@@ -706,7 +717,7 @@ async function getLoginProfile(user: FirebaseUser): Promise<UserProfile> {
   if (auth.currentUser !== user) throw new Error('La session a changé.');
   if (data.code === 'MFA_REQUIRED' && data.mfaProfile?.id === user.uid) return data.mfaProfile as UserProfile;
   if (!response.ok) throw new Error(data.error || 'Vérification de session indisponible.');
-  return getOrInitUserProfile(user);
+  return getOrInitUserProfile(user, undefined, data.profile);
 }
 
 export async function firebaseLoginUser(email: string, pass: string): Promise<UserProfile> {
@@ -741,7 +752,7 @@ export async function firebaseGoogleAuthenticate(
   const session = await response.json();
   if (auth.currentUser !== user) throw new Error('La session a changé.');
   if (!response.ok && !['MFA_REQUIRED', 'PROFILE_REQUIRED'].includes(session.code)) throw new Error(session.error || 'Vérification de session indisponible.');
-  const profile = session.code === 'MFA_REQUIRED' ? session.mfaProfile as UserProfile : response.ok ? await getOrInitUserProfile(user) : null;
+  const profile = session.code === 'MFA_REQUIRED' ? session.mfaProfile as UserProfile : response.ok ? await getOrInitUserProfile(user,undefined,session.profile) : null;
   const check = { exists: !!profile, profile, source: 'firebase_session' };
   if (check.exists && check.profile) {
     return {

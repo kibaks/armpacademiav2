@@ -1,3 +1,4 @@
+import { authenticationServices } from './authStore.js';
 import { Router } from 'express';
 import { timingSafeEqual } from 'node:crypto';
 import { FieldPath } from 'firebase-admin/firestore';
@@ -8,7 +9,7 @@ import { initiationExpiredEmail } from './emailTemplates.js';
 
 // One notification per deadline, with a delivery lease shared by all workers.
 export async function notifyInitiationExpiry(uid: string, role?: string) {
-  const { db, auth } = services();
+  const { db, auth } = authenticationServices();
   const access = await readInitiationAccess({ uid, role });
   if (!access.expired || !access.expiresAt) return false;
   const user = await auth.getUser(uid);

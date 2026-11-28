@@ -1,3 +1,4 @@
+import { authenticationServices, authStorageHealth } from './authStore.js';
 import { sessionIdleExpired } from './sessionIdle.js';
 import { authEmailConfigured, sendAppEmail } from './authEmail.js';
 import { passwordEmail } from './emailTemplates.js';
@@ -18,11 +19,12 @@ passwordRouter.use((req, res, next) => {
   next();
 });
 const wrap = (fn: (req: any, res: any) => Promise<any>) => (req: any, res: any, next: any) => { fn(req, res).catch(next); };
+passwordRouter.get('/auth/storage-health',wrap(async(_req,res)=>{const health=await authStorageHealth();res.status(health.ready?200:503).json(health);}));
 const email = (value: unknown) => typeof value === 'string' && value.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? value.trim().toLowerCase() : null;
 const validPassword = (value: unknown): value is string => typeof value === 'string' && value.length >= 12 && Buffer.byteLength(value) <= 1024;
 // Persistent limits work across Vercel instances. Increment before expensive password verification.
 async function limit(req: any, action: string, address: string) {
-  const db = services().db;
+  const db = authenticationServices().db;
   const keys = [`${action}:ip:${req.ip}`, `${action}:email:${address}`];
   return db.runTransaction(async tx => {
     const refs = keys.map(key => db.collection('authRateLimits').doc(emailKey(key)));
@@ -44,7 +46,7 @@ passwordRouter.post('/auth/profile', wrap(async (req, res) => {
   const role = req.body?.role;
   const name = String(req.body?.name || '').trim();
   if (!name || name.length > 120 || !['ac_agent', 'pme', 'grande_entreprise', 'societe_civile', 'independant', 'particulier'].includes(role)) return res.status(400).json({ error: 'Nom et rôle public valides requis.' });
-  const { auth, db } = services();
+  const { auth, db } = authenticationServices();
   const ref = db.collection('users').doc(identity.uid);
   const registeredAt = Date.now();
   req.accountStage = 'profile.save';
@@ -67,7 +69,7 @@ passwordRouter.post('/auth/login', wrap(async (req, res) => {
   const password = req.body?.password;
   if (!address || typeof password !== 'string' || !password || Buffer.byteLength(password) > 1024) return res.status(400).json({ error: 'Email et mot de passe requis.' });
   if (!(await limit(req, 'login', address))) return res.status(429).json({ error: 'Trop de tentatives. Réessayez dans quinze minutes.' });
-  const { auth, db } = services();
+  const { auth, db } = authenticationServices();
   let user;
   try { user = await auth.getUserByEmail(address); } catch (error: any) { if (error.code !== 'auth/user-not-found') throw error; }
   const account = user ? (await db.collection('authAccounts').doc(user.uid).get()).data() : null;
@@ -83,7 +85,7 @@ passwordRouter.post('/auth/register', wrap(async (req, res) => {
   const role = req.body?.role;
   if (!address || !validPassword(req.body?.password) || !name || name.length > 120 || !['ac_agent', 'pme', 'grande_entreprise', 'societe_civile', 'independant', 'particulier'].includes(role)) return res.status(400).json({ error: 'Nom, email, rôle public et mot de passe de douze caractères minimum requis.' });
   if (!(await limit(req, 'register', address))) return res.status(429).json({ error: 'Trop de demandes. Réessayez plus tard.' });
-  const { auth, db } = services();
+  const { auth, db } = authenticationServices();
   const password = await passwordHash(req.body.password);
   const user = await auth.createUser({ email: address, displayName: name });
   try {
@@ -103,7 +105,7 @@ passwordRouter.post('/auth/google', wrap(async (req, res) => {
   stage('google.verify');
   if (typeof req.body?.idToken !== 'string') return res.status(400).json({ error: 'Identité Google requise.' });
   let identity;
-  try { identity = await services().auth.verifyIdToken(req.body.idToken, true); }
+  try { identity = await authenticationServices().auth.verifyIdToken(req.body.idToken, true); }
   catch (error: any) {
     if (['auth/id-token-expired', 'auth/id-token-revoked', 'auth/invalid-id-token', 'auth/argument-error'].includes(error.code)) return res.status(401).json({ error: 'Connexion Google invalide.' });
     throw error;
@@ -114,7 +116,7 @@ passwordRouter.post('/auth/google', wrap(async (req, res) => {
 passwordRouter.post('/auth/bridge', wrap(async (req, res) => {
   let identity;
   try { identity = await nativeIdentity(req); } catch (error: any) { if (error.code?.startsWith('auth/')) return res.status(401).json({ code: 'SESSION_INVALID', error: 'Reconnectez-vous.' }); throw error; }
-  const bridgeToken = await services().auth.createCustomToken(identity.uid, { role: identity.role, appSessionId: identity.appSessionId, appAuthTime: identity.auth_time });
+  const bridgeToken = await authenticationServices().auth.createCustomToken(identity.uid, { role: identity.role, appSessionId: identity.appSessionId, appAuthTime: identity.auth_time });
   res.json({ uid: identity.uid, bridgeToken, appSessionId: identity.appSessionId, role: identity.role });
 }));
 // Only an explicit user-activity request extends the idle deadline.
@@ -125,7 +127,7 @@ passwordRouter.post('/auth/activity', wrap(async (req, res) => {
     if (error.code?.startsWith('auth/')) return res.status(401).json({code:'SESSION_INVALID'});
     throw error;
   }
-  const db = services().db;
+  const db = authenticationServices().db;
   const ref = db.collection('authSessions').doc(identity.appSessionId);
   const valid = await db.runTransaction(async tx => {
     const session = (await tx.get(ref)).data();
@@ -139,7 +141,7 @@ passwordRouter.post('/auth/activity', wrap(async (req, res) => {
 passwordRouter.post('/auth/logout', wrap(async (req, res) => {
   try {
     const identity = await nativeIdentity(req);
-    await services().db.collection('authSessions').doc(identity.appSessionId).delete();
+    await authenticationServices().db.collection('authSessions').doc(identity.appSessionId).delete();
   } catch (error: any) { if (!error.code?.startsWith('auth/')) throw error; }
   clearSession(res); res.json({ ok: true });
 }));
@@ -149,7 +151,7 @@ passwordRouter.post('/auth/password/request', wrap(async (req, res) => {
   if (!(await limit(req, 'reset', address))) return res.status(429).json({ error: 'Trop de demandes. Réessayez plus tard.' });
   if (!authEmailConfigured()) return res.status(503).json({ error: 'Le lien ne peut pas être envoyé pour le moment. Réessayez plus tard.' });
   let user;
-  try { user = await services().auth.getUserByEmail(address); } catch (error: any) { if (error.code !== 'auth/user-not-found') throw error; }
+  try { user = await authenticationServices().auth.getUserByEmail(address); } catch (error: any) { if (error.code !== 'auth/user-not-found') throw error; }
   if (user && !user.disabled) {
     const link = await resetLink(user.uid);
     await sendAppEmail(address, passwordEmail(link, user.displayName));
@@ -160,7 +162,7 @@ passwordRouter.post('/auth/password/confirm', wrap(async (req, res) => {
   const token = req.body?.token;
   if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(token) || !validPassword(req.body?.password)) return res.status(400).json({ error: 'Lien valide et mot de passe de douze caractères minimum requis.' });
   if (!(await limit(req, 'confirm', hashToken(token)))) return res.status(429).json({ error: 'Trop de tentatives. Réessayez plus tard.' });
-  const db = services().db;
+  const db = authenticationServices().db;
   const ref = db.collection('passwordResets').doc(hashToken(token));
   const preliminary = (await ref.get()).data();
   if (!preliminary || preliminary.expiresAt <= Date.now()) return res.status(400).json({ error: 'Lien expiré ou déjà utilisé.' });

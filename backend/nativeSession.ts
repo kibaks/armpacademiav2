@@ -1,3 +1,4 @@
+import { authenticationServices } from './authStore.js';
 import { sessionIdleExpired } from './sessionIdle.js';
 import type { Request, Response } from 'express';
 import { SignJWT, jwtVerify } from 'jose';
@@ -32,7 +33,7 @@ export async function passwordMatches(password: string, stored: string) {
 }
 export async function issueSession(uid: string, provider: 'password' | 'google', res: Response, stage: (name: string) => void = () => {}) {
   const key = signingKey();
-  const { auth, db } = services();
+  const { auth, db } = authenticationServices();
   stage('session.user');
   const user = await auth.getUser(uid);
   if (user.disabled) throw Object.assign(new Error(), { code: 'auth/user-disabled' });
@@ -64,7 +65,7 @@ export async function nativeIdentity(req: Request) {
   try { ({ payload } = await jwtVerify(readCookie(req) || '', key, { algorithms: ['HS256'], issuer: 'academia', audience: 'academia-web' })); }
   catch { throw Object.assign(new Error(), { code: 'auth/invalid-id-token' }); }
   if (!payload.sub || typeof payload.sid !== 'string' || !/^[a-f0-9]{64}$/.test(payload.sid)) throw Object.assign(new Error(), { code: 'auth/invalid-id-token' });
-  const { auth, db } = services();
+  const { auth, db } = authenticationServices();
   const [snap, accountSnap, user] = await Promise.all([db.collection('authSessions').doc(payload.sid).get(), db.collection('authAccounts').doc(payload.sub).get(), auth.getUser(payload.sub)]);
   const session = snap.data();
   if (!session || sessionIdleExpired(session) || session.uid !== payload.sub || session.expiresAt <= Date.now() || session.version !== (accountSnap.data()?.version || 0) || (accountSnap.data()?.demoExpiresAt && accountSnap.data()!.demoExpiresAt <= Date.now()) || user.disabled || Date.parse(user.tokensValidAfterTime || '') > session.issuedAt) throw Object.assign(new Error(), { code: 'auth/id-token-revoked' });
@@ -74,7 +75,7 @@ export async function resetLink(uid: string) {
   const origin = process.env.APP_ORIGIN;
   if (!origin || !/^https?:\/\//.test(origin) || (process.env.NODE_ENV === 'production' && !origin.startsWith('https://'))) throw new Error('APP_ORIGIN required');
   const token = randomBytes(32).toString('base64url');
-  const db = services().db;
+  const db = authenticationServices().db;
   const account = (await db.collection('authAccounts').doc(uid).get()).data();
   await db.collection('passwordResets').doc(hashToken(token)).set({ uid, version: account?.version || 0, expiresAt: Date.now() + 30 * 60000 });
   return `${new URL(origin).origin}/#reset=${token}`;

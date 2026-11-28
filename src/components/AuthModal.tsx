@@ -1024,7 +1024,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       const session = await sessionResponse.json();
       if (!sessionResponse.ok) throw new Error(session.error || 'La session reste indisponible. Réessayez.');
       onShowToast?.(twoFAProfile.initiationOtpRequired ? 'Accès réactivé pour cinq jours. Votre progression est conservée.' : `Double authentification validée — Bienvenue ${twoFAProfile.name}.`);
-      const prof = auth.currentUser ? await getOrInitUserProfile(auth.currentUser) : twoFAProfile;
+      const prof = auth.currentUser ? await getOrInitUserProfile(auth.currentUser,undefined,session.profile) : twoFAProfile;
       const accepted = await onLoginSuccess?.(prof);
       if (accepted === false) throw new Error('Votre accès est réactivé, mais la session n’a pas pu être chargée. Reconnectez-vous.');
       setTwoFAProfile(null);

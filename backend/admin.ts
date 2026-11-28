@@ -1,3 +1,4 @@
+import { authenticationDb } from './authStore.js';
 import { sessionIdleExpired } from './sessionIdle.js';
 import { synthesizePiperTutor } from './piperTutorSpeech.js';
 import { normalizeSpeechPronunciation, parsePronunciationEntries } from '../shared/speechPronunciation.js';
@@ -25,7 +26,7 @@ export const authenticateIdentity: RequestHandler = async (req: AuthRequest, res
       // Signed app-bridge tokens and exchanged Google identities must reference
       // an existing application session; decoding a JWT is never authentication.
       if (!['google.com', 'custom'].includes(identity.firebase?.sign_in_provider || '') || typeof identity.appSessionId !== 'string' || !/^[\w-]{1,128}$/.test(identity.appSessionId)) throw Object.assign(new Error(), { code: 'auth/invalid-id-token' });
-      const db = services().db;
+      const db = authenticationDb();
       const [sessionSnap, accountSnap] = await Promise.all([db.collection('authSessions').doc(identity.appSessionId).get(), db.collection('authAccounts').doc(identity.uid).get()]);
       const session = sessionSnap.data();
       if (!session || sessionIdleExpired(session) || session.uid !== identity.uid || session.role !== identity.role || session.expiresAt <= Date.now() || session.version !== (accountSnap.data()?.version || 0) || (accountSnap.data()?.demoExpiresAt && accountSnap.data()!.demoExpiresAt <= Date.now()) || session.authTime !== (identity.appAuthTime || identity.auth_time)) throw Object.assign(new Error(), { code: 'auth/id-token-revoked' });
@@ -40,7 +41,7 @@ export const authenticateIdentity: RequestHandler = async (req: AuthRequest, res
   next();
 };
 export async function needsSecondFactor(identity: Identity) {
-  const db = services().db;
+  const db = authenticationDb();
   const profile = (await db.collection('users').doc(identity.uid).get()).data();
   if (!profile?.twoFactorEnabled) return false;
   const session = (await db.collection('mfaSessions').doc(String(identity.appSessionId || identity.uid)).get()).data();
