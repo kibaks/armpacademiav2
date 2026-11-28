@@ -142,6 +142,8 @@ export default function App() {
   const sessionGeneration = useRef(0);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [limitedService,setLimitedService]=useState(false);
+  const [readyTutorUid,setReadyTutorUid]=useState<string|null>(null);
+  useEffect(()=>{const ready=(event:Event)=>{const uid=(event as CustomEvent).detail?.uid;if(uid===auth.currentUser?.uid)setReadyTutorUid(uid);};window.addEventListener('academia-engines-ready',ready);return()=>window.removeEventListener('academia-engines-ready',ready);},[]);
   useEffect(()=>{const limited=(event:Event)=>{if((event as CustomEvent).detail?.uid===auth.currentUser?.uid)setLimitedService(true);};window.addEventListener('academia-limited-service',limited);return()=>window.removeEventListener('academia-limited-service',limited);},[]);
   useEffect(()=>{if(!isAuthenticated)setLimitedService(false);},[isAuthenticated]);
   const [isSessionLocked, setIsSessionLocked] = useState(() => sessionStorage.getItem('academia-session-locked') === '1');
@@ -268,6 +270,7 @@ export default function App() {
     const timeout = window.setTimeout(() => setIsAppLoading(false), 12000);
     const reset = () => {
       setIsAuthenticated(false);
+      setReadyTutorUid(null);
       setInitiationDeadline(null);
       setProfiles(DEMO_PROFILES);
       setFirestoreProfiles([]);
@@ -377,9 +380,9 @@ export default function App() {
   useEffect(() => {
     if (!isAuthenticated || auth.currentUser?.uid !== storedProfile.id) return;
     const controller = new AbortController();
-    void prepareInitiationVideos(courses, storedProfile.id, controller.signal).catch(() => {});
+    void prepareInitiationVideos(courses, storedProfile.id, controller.signal,{generate:readyTutorUid===storedProfile.id}).catch(() => {});
     return () => controller.abort();
-  }, [isAuthenticated, storedProfile.id, courses]);
+  }, [isAuthenticated, storedProfile.id, courses, readyTutorUid]);
   useEffect(() => () => clearGeneratedInitiationVideos(), [isAuthenticated, storedProfile.id]);
   const [verifiedStage, setVerifiedStage] = useState<{ uid: string; stage: LearningStage } | null>(null);
   const [initiationDeadline, setInitiationDeadline] = useState<{ uid: string; expiresAt: number; enforced: boolean } | null>(null);

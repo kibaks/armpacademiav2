@@ -1,5 +1,5 @@
 import type { CourseModule } from '../types';
-import { authenticatedFetch } from '../lib/adminApi';
+const authenticatedFetch=async(url:string,options?:RequestInit)=>(await import('../lib/adminApi')).authenticatedFetch(url,options);
 import { courseVideoRequest, waitForCourseVideo } from './courseMotionVideo';
 import { publishedInitiationVideo } from './publishedInitiationVideos';
 
@@ -9,7 +9,7 @@ export const subscribeInitiationVideos=(listener:()=>void)=>{listeners.add(liste
 export const initiationVideoKey=(id:string,index:number,content:string)=>JSON.stringify([id,index,content]);
 export function generatedInitiationVideo(id:string,index:number,content:string){return ready.get(initiationVideoKey(id,index,content));}
 export function clearGeneratedInitiationVideos(){for(const url of ready.values())URL.revokeObjectURL(url);ready.clear();listeners.forEach(fn=>fn());}
-export async function prepareInitiationVideos(courses:CourseModule[],userId:string,signal:AbortSignal){
+export async function prepareInitiationVideos(courses:CourseModule[],userId:string,signal:AbortSignal,options:{generate?:boolean}={}){
  let disk:Cache;
  try{disk=await caches.open(`academia-generated-initiation-v1:${encodeURIComponent(userId)}`);}catch{return;}
  for(const course of courses.filter(c=>/^INIT-\d{2}$/.test(c.id)))for(const [index,lesson] of course.lessons.entries()){
@@ -21,6 +21,7 @@ export async function prepareInitiationVideos(courses:CourseModule[],userId:stri
   const cacheUrl=new URL('/__academia-initiation-video/'+digest+'.mp4',location.origin).href;
   const show=(blob:Blob)=>{if(signal.aborted)return;ready.set(key,URL.createObjectURL(blob));listeners.forEach(fn=>fn());};
   const cached=await disk.match(cacheUrl);if(cached){show(await cached.blob());continue;}
+  if(options.generate===false)continue;
   try{
    const response=await authenticatedFetch('/api/ai/initiation/video-plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({courseId:course.id,lessonIndex:index}),signal:AbortSignal.any([signal,AbortSignal.timeout(60000)])});
    if(!response.ok)return;
