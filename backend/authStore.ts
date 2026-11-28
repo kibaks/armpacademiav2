@@ -1,3 +1,4 @@
+import {mirrorAuthChanges} from './authMirror.js';
 import { Pool, neonConfig } from '@neondatabase/serverless';
 import WebSocket from 'ws';
 import { randomUUID } from 'node:crypto';
@@ -24,7 +25,7 @@ type SqlPool=SqlClient & {connect:()=>Promise<SqlClient>};
 export class PostgresAuthStore {
  private ready:Promise<any>|undefined;
  private lastCleanup=0;
- constructor(private pool:SqlPool,private source:()=>any){}
+ constructor(private pool:SqlPool,private source:()=>any,private mirror?:typeof mirrorAuthChanges){}
  async initialize(){
   if(!this.ready)this.ready=this.pool.query(AUTH_SCHEMA).catch(error=>{this.ready=undefined;throw error;});
   await this.ready;
@@ -67,7 +68,9 @@ export class PostgresAuthStore {
      const merge=write.merge?'COALESCE(academia_auth_documents.data,\'{}\'::jsonb) || EXCLUDED.data':'EXCLUDED.data';
      await client.query(`INSERT INTO academia_auth_documents(namespace,id,data) VALUES($1,$2,$3::jsonb) ON CONFLICT(namespace,id) DO UPDATE SET data=${merge},updated_at=now()`,[ref.namespace,ref.id,JSON.stringify(write.data)]);
     }
-    await client.query('COMMIT');return result;
+    await client.query('COMMIT');
+    if(this.mirror)await this.mirror(writes.map(w=>({namespace:w.ref.namespace,id:w.ref.id,data:w.data,merge:w.merge,deleted:w.deleted})),async(namespace,id)=>(await client.query('SELECT data FROM academia_auth_documents WHERE namespace=$1 AND id=$2',[namespace,id])).rows[0]?.data).catch(()=>false);
+    return result;
    }catch(error:any){await client.query('ROLLBACK').catch(()=>{});if(['40001','40P01'].includes(error.code)&&attempt<3)continue;throw error;}
    finally{client.release?.();}
   }
@@ -106,7 +109,7 @@ export function authenticationDb():ReturnType<typeof services>['db']{
   neonConfig.webSocketConstructor=WebSocket;
   const pool=new Pool({connectionString:process.env.AUTH_DATABASE_URL,max:3,connectionTimeoutMillis:8000,idleTimeoutMillis:1000,query_timeout:10000});
   pool.on('error',()=>console.error('[Authentication database] connection unavailable'));
-  store=new PostgresAuthStore(pool as any,()=>services().db);
+  store=new PostgresAuthStore(pool as any,()=>services().db,mirrorAuthChanges);
  }
  return store as unknown as ReturnType<typeof services>['db'];
 }
