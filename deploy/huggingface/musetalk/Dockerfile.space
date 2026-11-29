@@ -102,4 +102,6 @@ EXPOSE 8080
 RUN /opt/academia-runtime/venv/bin/python -c "import torch,cv2,piper; assert not torch.cuda.is_available()" && /opt/academia-runtime/venv-llm/bin/python -c "import torch,transformers; assert torch.__version__.startswith('2.6.')" && /opt/academia-runtime/venv-national/bin/python -c "import torch,torchaudio; from omnivoice import OmniVoice; assert torch.__version__.startswith('2.6.')"
 # Parallel model startup, live readiness, and earlier playable MP4 fragments.
 RUN python -c "import urllib.request; base='https://raw.githubusercontent.com/kibaks/armpacademiav2/652e556e55203e0c3155aa179a794a8d588dc627/deploy/huggingface/musetalk/'; [urllib.request.urlretrieve(base+n,n) for n in ['worker.py','qwen_engine.py','realtime_engine.py','handler.py','container_server.py']]"
+# Reuse the national translator without parking video on each translation.
+RUN python -c "import urllib.request; base='https://raw.githubusercontent.com/kibaks/armpacademiav2/ff372d79aea7d8a9c0727f640791c52953eaf940/deploy/huggingface/musetalk/'; [urllib.request.urlretrieve(base+n,n) for n in ['national_engine.py','national_worker.py','translation_worker.py']]"
 CMD ["python", "-u", "/opt/academia-package/container_server.py"]
