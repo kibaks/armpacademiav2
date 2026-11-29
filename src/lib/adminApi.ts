@@ -39,7 +39,9 @@ export async function adminApi(path: string, method = 'GET', body?: unknown) {
 }
 
 const wakeTutorOnce = createTutorPrewarm();
-export async function prewarmTutor() {
+export async function prewarmTutor(expectedUid?: string) {
   await auth.authStateReady();
-  return wakeTutorOnce(auth.currentUser?.uid, () => authenticatedFetchOnce('/api/ai/tutor/wake', {method:'POST'}));
+  const uid=auth.currentUser?.uid;
+  if(expectedUid && uid!==expectedUid)return;
+  return wakeTutorOnce(uid, () => authenticatedFetchOnce('/api/ai/tutor/wake', {method:'POST',signal:AbortSignal.timeout(10000)}));
 }

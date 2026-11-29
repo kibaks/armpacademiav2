@@ -8,7 +8,7 @@ import { downloadOperation } from './lib/operationsApi';
 import { InitiationPathway } from './components/InitiationPathway';
 import type { LearningStage } from '../shared/learnerProgression';
 import { getLearnerOnboarding } from './utils/learnerOnboarding';
-import { authenticatedFetch } from './lib/adminApi';
+import { authenticatedFetch, prewarmTutor } from './lib/adminApi';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { 
   Header 
@@ -305,6 +305,8 @@ export default function App() {
           else if (session.code !== 'PROFILE_REQUIRED') showToast(session.error || 'Session indisponible.');
           return;
         }
+        if (session.uid !== user.uid) return;
+        void prewarmTutor(user.uid).catch(() => {});
         const profile = await getOrInitUserProfile(user,undefined,session.profile);
         if (!active() || session.uid !== user.uid) return;
         lastSessionUid = user.uid;
@@ -522,6 +524,8 @@ export default function App() {
       throw new Error(failure.error || 'La réactivation de votre session doit être vérifiée.');
     }
     const session = await response.json();
+    if (session.uid !== user.uid || auth.currentUser !== user) return false;
+    void prewarmTutor(user.uid).catch(() => {});
     setInitiationDeadline(session.initiation?.required && typeof session.initiation.expiresAt === 'number' ? { uid: user.uid, expiresAt: session.initiation.expiresAt, enforced: session.initiation.enforced === true } : null);
     try { profile = await getOrInitUserProfile(user,undefined,session.profile); }
     catch (error) { showToast(error instanceof Error ? error.message : 'Profil Firebase indisponible.'); return false; }

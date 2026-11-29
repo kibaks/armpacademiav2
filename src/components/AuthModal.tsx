@@ -1,5 +1,5 @@
 import { OtpInput } from './OtpInput';
-import { authenticatedFetch } from '../lib/adminApi';
+import { authenticatedFetch, prewarmTutor } from '../lib/adminApi';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   ShieldCheck,
@@ -1023,6 +1023,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       const sessionResponse = await authenticatedFetch('/api/auth/session');
       const session = await sessionResponse.json();
       if (!sessionResponse.ok) throw new Error(session.error || 'La session reste indisponible. Réessayez.');
+      // Start allocation while the profile and account view are still loading.
+      if (session.uid === twoFAProfile.id) void prewarmTutor(session.uid).catch(() => {});
       onShowToast?.(twoFAProfile.initiationOtpRequired ? 'Accès réactivé pour cinq jours. Votre progression est conservée.' : `Double authentification validée — Bienvenue ${twoFAProfile.name}.`);
       const prof = auth.currentUser ? await getOrInitUserProfile(auth.currentUser,undefined,session.profile) : twoFAProfile;
       const accepted = await onLoginSuccess?.(prof);
