@@ -40,3 +40,17 @@ class VoiceClientTest(unittest.TestCase):
             self.assertEqual(len(started),2)
             client.close();self.assertIsNone(client.process)
 
+
+class TimeoutTest(unittest.TestCase):
+    def test_failed_request_kills_cuda_process_before_returning(self):
+        class Process:
+            code=None
+            def poll(self):return self.code
+            def terminate(self):self.code=-15
+            def wait(self,timeout):return self.code
+        client=VoiceClient('/tmp','/tmp','ffmpeg')
+        process=Process();client.process=process;client.ready=True
+        with patch('voice_worker.urllib.request.urlopen',side_effect=TimeoutError):
+            with self.assertRaises(TimeoutError):client.request({'text':'Mbote.','language':'ln'})
+        self.assertEqual(process.code,-15)
+        self.assertIsNone(client.process)
