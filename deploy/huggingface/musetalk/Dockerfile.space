@@ -1,0 +1,103 @@
+FROM python:3.10-slim-bookworm AS build
+ENV PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    ACADEMIA_RUNTIME=/opt/academia-runtime ACADEMIA_PACKAGE=/opt/academia-package \
+    ACADEMIA_PREBUILT=1 HF_HOME=/opt/academia-models \
+    UV_CACHE_DIR=/opt/academia-runtime/uv-cache \
+    UV_PYTHON_INSTALL_DIR=/opt/academia-runtime/python \
+    OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 PORT=8080
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates build-essential git libglib2.0-0 libgomp1 fonts-dejavu-core && \
+    rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir uv==0.9.10 && \
+    useradd -m -u 1000 academia && \
+    mkdir -p /opt/academia-runtime /opt/academia-models /opt/academia-package && \
+    chown -R academia:academia /opt/academia-runtime /opt/academia-models /opt/academia-package
+USER academia
+WORKDIR /opt/academia-package
+ARG SOURCE_REVISION=21e4a2f82eb63e095bbc45425eb6ef07001e57d4
+RUN python -c "import urllib.request; base='https://raw.githubusercontent.com/kibaks/armpacademiav2/${SOURCE_REVISION}/deploy/huggingface/musetalk/'; files=['handler.py','worker.py','container_server.py','setup_runtime.py','download_models.py','qwen_engine.py','realtime_engine.py','course_motion.py','source.mp4']; [urllib.request.urlretrieve(base+name,name) for name in files]"
+# All installation and model downloads happen on the CPU builder, never at wakeup.
+RUN python setup_runtime.py /opt/academia-package /opt/academia-runtime && \
+    /opt/academia-runtime/venv/bin/python -c "import torch, cv2, piper, mmpose; assert not torch.cuda.is_available()" && \
+    /opt/academia-runtime/venv-llm/bin/python -c "import torch, transformers; assert torch.__version__.startswith('2.6.')" && \
+    python -c "import json,pathlib; pathlib.Path('/opt/academia-runtime/runtime-ready.json').write_text(json.dumps({'version':1,'llm':'Qwen3-4B-Instruct-2507','video':'MuseTalk-1.5','prebuilt':True}))" && \
+    uv cache clean
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 ACADEMIA_BUILD_ONLY=1
+RUN mkdir -p /opt/academia-package/build-status && echo 'Academia image built. Inference is available only on the authenticated GPU endpoint.' > /opt/academia-package/build-status/index.html
+EXPOSE 8080
+# A Space builds the image on CPU. Only the private GPU endpoint overrides
+# ACADEMIA_BUILD_ONLY=0. The public builder exposes no inference route.
+# Run the prebuilt engines directly on the private GPU Space.
+RUN python -c "import urllib.request; base='https://raw.githubusercontent.com/kibaks/armpacademiav2/ac0f481dc9893227960a8c6f592e8275188936e7/deploy/huggingface/musetalk/'; [urllib.request.urlretrieve(base+n,n) for n in ['container_server.py','realtime_engine.py','worker.py']]"
+# Cache captions and synthesize timed 20fps portrait frames; keep lesson motion at25fps.
+RUN python -c "import urllib.request; base='https://raw.githubusercontent.com/kibaks/armpacademiav2/0842b881c1cd02059fb0ba26aec7331d3af13a15/deploy/huggingface/musetalk/'; [urllib.request.urlretrieve(base+n,n) for n in ['course_motion.py','realtime_engine.py']]"
+
+
+
+
+# Parallel GPU decode / CPU encoding, bounded chat turns and ROI blending.
+RUN python -c "import urllib.request; base='https://raw.githubusercontent.com/kibaks/armpacademiav2/40322f97fed0c30174a1a8d5c68bd87de1687b9d/deploy/huggingface/musetalk/'; [urllib.request.urlretrieve(base+n,n) for n in ['video_pipeline.py','handler.py','worker.py','realtime_engine.py']]"
+
+
+
+
+# Relay growing MP4 fragments before completion.
+RUN python -c "import urllib.request; base='https://raw.githubusercontent.com/kibaks/armpacademiav2/d8186252ed7f4d59faa2d6e3d823d0b5d236071b/deploy/huggingface/musetalk/'; [urllib.request.urlretrieve(base+n,n) for n in ['worker.py','video_chunks.py']]"
+
+
+
+
+# Queue voice on the worker and start the fragmented stream sooner.
+RUN python -c "import urllib.request; base='https://raw.githubusercontent.com/kibaks/armpacademiav2/22c8795e7b83d6edcecf3328f6aae42c1972eb63/deploy/huggingface/musetalk/'; [urllib.request.urlretrieve(base+n,n) for n in ['worker.py','realtime_engine.py']]"
+
+
+
+
+# Isolated CPU-only national engines, installed and verified on the builder.
+RUN python -c "import urllib.request; base='https://raw.githubusercontent.com/kibaks/armpacademiav2/0a727c669d9d77bf30fad541c0cf12fde4e886c7/deploy/huggingface/musetalk/'; [urllib.request.urlretrieve(base+n,n) for n in ['worker.py','national_engine.py','national_worker.py','setup_national.py']]"
+RUN uv venv --python 3.10 /opt/academia-runtime/venv-national && \
+    uv pip install --python /opt/academia-runtime/venv-national/bin/python torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu && \
+    uv pip install --python /opt/academia-runtime/venv-national/bin/python omnivoice==0.2.1 transformers==5.3.0 sentencepiece==0.2.1 pyarrow==19.0.1 imageio-ffmpeg==0.6.0 piper-tts==1.8.0 onnxruntime==1.20.1
+RUN HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 /opt/academia-runtime/venv-national/bin/python /opt/academia-package/setup_national.py
+
+
+
+
+# Keep ARMP procurement terminology intact in national translations.
+RUN python -c "import urllib.request; urllib.request.urlretrieve('https://raw.githubusercontent.com/kibaks/armpacademiav2/8fe2f7e39173a321fd80bc6ca2e72d449830cc6a/deploy/huggingface/musetalk/national_engine.py','national_engine.py')"
+
+
+
+
+# Preserve full sentence context and explicit official ARMP references.
+RUN python -c "import urllib.request; urllib.request.urlretrieve('https://raw.githubusercontent.com/kibaks/armpacademiav2/c47b64d642b75bfd43e65fca2151c9a327a8a8af/deploy/huggingface/musetalk/national_engine.py','national_engine.py')"
+
+
+
+
+# Shared GPU acceleration: same models/32 steps, private cache, safe CPU fallback.
+RUN python -c "import urllib.request; base='https://raw.githubusercontent.com/kibaks/armpacademiav2/f0c92bdcd45802fdd7d76e54642854b690593c9e/deploy/huggingface/musetalk/'; [urllib.request.urlretrieve(base+n,n) for n in ['worker.py','realtime_engine.py','national_engine.py','national_worker.py','national_cache.py']]"
+RUN uv pip install --python /opt/academia-runtime/venv-national/bin/python torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu118
+RUN /opt/academia-runtime/venv-national/bin/python -c "import torch,torchaudio; from omnivoice import OmniVoice; assert torch.__version__.startswith('2.6.'); assert not torch.cuda.is_available()"
+RUN /opt/academia-runtime/venv-national/bin/python -c "import os,json,subprocess,tempfile,imageio_ffmpeg; os.environ['ACADEMIA_FFMPEG']=imageio_ffmpeg.get_ffmpeg_exe(); os.environ['NATIONAL_DEVICE']='cpu'; path=tempfile.mktemp(suffix='.json'); subprocess.run(['/opt/academia-runtime/venv-national/bin/python','/opt/academia-package/national_engine.py','speech',path],input=json.dumps({'text':'Mbote.','language':'ln','voice':'female','voiceMode':'consistent'}).encode(),check=True,timeout=180); assert json.load(open(path))['voiceId']=='academia-female-v1'; os.unlink(path); print('NATIONAL_STACK_VERIFIED')"
+
+
+
+
+# Prime video and French voices once during startup, never per conversation.
+RUN python -c "import urllib.request; urllib.request.urlretrieve('https://raw.githubusercontent.com/kibaks/armpacademiav2/db0c3f1f0d51420c8358c8f86e22ec86090640a2/deploy/huggingface/musetalk/worker.py','worker.py')"
+# Bake fixed tutor materials on the CPU builder, never at GPU wakeup.
+RUN python -c "import urllib.request; base='https://raw.githubusercontent.com/kibaks/armpacademiav2/ac7cac229aa387d837639c22f16aebc501e19764/deploy/huggingface/musetalk/'; [urllib.request.urlretrieve(base+n,n) for n in ['worker.py','realtime_engine.py','prepare_avatar.py','cached_avatar.py']]"
+RUN /opt/academia-runtime/venv/bin/python /opt/academia-package/prepare_avatar.py /opt/academia-runtime
+# Keep models and references; omit build caches and old installation layers.
+RUN python -c "from pathlib import Path; import shutil; root=Path('/opt/academia-runtime'); print('BUILD_CACHE_BYTES',sum(p.stat().st_size for d in [root/'uv-cache',root/'national/corpus'] if d.exists() for p in d.rglob('*') if p.is_file()),flush=True); [shutil.rmtree(root/p,ignore_errors=True) for p in ['uv-cache','national/corpus']]"
+FROM python:3.10-slim-bookworm
+ENV PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 ACADEMIA_RUNTIME=/opt/academia-runtime ACADEMIA_PACKAGE=/opt/academia-package ACADEMIA_PREBUILT=1 HF_HOME=/opt/academia-models HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 PORT=8080
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libglib2.0-0 libgomp1 libstdc++6 fonts-dejavu-core && rm -rf /var/lib/apt/lists/* && useradd -m -u 1000 academia
+COPY --from=build --chown=academia:academia /opt/academia-runtime /opt/academia-runtime
+COPY --from=build --chown=academia:academia /opt/academia-models /opt/academia-models
+COPY --from=build --chown=academia:academia /opt/academia-package /opt/academia-package
+USER academia
+WORKDIR /opt/academia-package
+EXPOSE 8080
+RUN /opt/academia-runtime/venv/bin/python -c "import torch,cv2,piper; assert not torch.cuda.is_available()" && /opt/academia-runtime/venv-llm/bin/python -c "import torch,transformers; assert torch.__version__.startswith('2.6.')" && /opt/academia-runtime/venv-national/bin/python -c "import torch,torchaudio; from omnivoice import OmniVoice; assert torch.__version__.startswith('2.6.')"
+CMD ["python", "-u", "/opt/academia-package/container_server.py"]
