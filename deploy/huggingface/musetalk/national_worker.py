@@ -5,11 +5,12 @@ import subprocess,tempfile,threading
 from national_engine import validate,TranslationReviewRequired
 from national_cache import NationalCache,request_key
 from translation_worker import TranslationClient
+from voice_worker import VoiceClient
 
 class NationalWorker:
     def __init__(self,package,work,ffmpeg,gpu_session=None):
         self.package,self.work,self.ffmpeg=Path(package),Path(work),str(ffmpeg)
-        self.gate=threading.BoundedSemaphore(1);self.gpu_session=gpu_session;self.cache=NationalCache();self.translator=TranslationClient(package,work)
+        self.gate=threading.BoundedSemaphore(1);self.gpu_session=gpu_session;self.cache=NationalCache();self.translator=TranslationClient(package,work);self.speaker=VoiceClient(package,work,ffmpeg)
     def capabilities(self):
         manifest=self.work/'national/installed.json'
         if not manifest.is_file() or not (self.work/'venv-national/bin/python').is_file():
@@ -40,7 +41,7 @@ class NationalWorker:
             elif self.gpu_session is not None:
                 try:
                     with self.gpu_session() as ready:
-                        if ready:result=self._run(operation,body,'cuda:0',20 if operation=='translate' else 30)
+                        if ready:result=self.speaker.request(body,timeout=45)
                 except Exception as error:
                     # A child process releases its CUDA context before fallback.
                     print('NATIONAL_GPU_FALLBACK',operation,type(error).__name__,flush=True)
@@ -48,6 +49,7 @@ class NationalWorker:
                 remaining=budget-(time.monotonic()-started)
                 if remaining<=0:raise TimeoutError('National request deadline')
                 # Free the resident translator before a memory-heavy CPU voice fallback.
+                self.speaker.close()
                 self.translator.close()
                 result=self._run(operation,body,'cpu',remaining)
             self.cache.put(key,result)

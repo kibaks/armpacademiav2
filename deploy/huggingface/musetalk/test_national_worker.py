@@ -48,11 +48,11 @@ class AccelerationTest(unittest.TestCase):
    finally:active.pop()
   with tempfile.TemporaryDirectory() as tmp:
    worker=self.worker(Path(tmp),session)
-   def run(args,**kwargs):
-    self.assertTrue(active);self.assertEqual(kwargs['env']['NATIONAL_DEVICE'],'cuda:0');calls.append(1)
-    Path(args[-1]).write_text(json.dumps({'audioData':'a'*100,'language':'ln','voiceId':'academia-female-v1'}))
+   def run(body,timeout):
+    self.assertTrue(active);self.assertEqual(timeout,45);calls.append(1)
+    return {'audioData':'a'*100,'language':'ln','voiceId':'academia-female-v1','device':'cuda:0'}
    body={'text':'Mbɔ́tɛ.','language':'ln','voice':'female','voiceMode':'consistent'}
-   with patch('national_worker.subprocess.run',side_effect=run):
+   with patch.object(worker.speaker,'request',side_effect=run):
     first=worker.request('speech',body);second=worker.request('speech',body)
    self.assertEqual(first[1]['device'],'cuda:0');self.assertFalse(first[1]['cacheHit']);self.assertTrue(second[1]['cacheHit']);self.assertEqual(len(calls),1);self.assertFalse(active)
  def test_failed_gpu_is_released_before_same_profile_cpu_fallback(self):
@@ -68,13 +68,12 @@ class AccelerationTest(unittest.TestCase):
    worker=self.worker(Path(tmp),session)
    def run(args,**kwargs):
     device=kwargs['env']['NATIONAL_DEVICE'];devices.append(device)
-    if device=='cuda:0':raise subprocess.CalledProcessError(1,args)
     self.assertFalse(active);self.assertEqual(kwargs['env']['CUDA_VISIBLE_DEVICES'],'')
     body=json.loads(kwargs['input']);self.assertEqual(body['voiceMode'],'consistent')
     Path(args[-1]).write_text(json.dumps({'audioData':'a'*100,'language':'ln'}))
-   with patch('national_worker.subprocess.run',side_effect=run):
+   with patch.object(worker.speaker,'request',side_effect=RuntimeError('GPU failed')), patch('national_worker.subprocess.run',side_effect=run):
     code,result=worker.request('speech',{'text':'Mbote.','language':'ln','voiceMode':'consistent'})
-   self.assertEqual(code,200);self.assertEqual(result['device'],'cpu');self.assertEqual(devices,['cuda:0','cpu'])
+   self.assertEqual(code,200);self.assertEqual(result['device'],'cpu');self.assertEqual(devices,['cpu'])
  def test_parking_restores_all_video_modules_without_changing_precision(self):
   from realtime_engine import RealtimeEngine
   from types import SimpleNamespace

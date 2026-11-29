@@ -145,7 +145,7 @@ def translate(body,text):
         return {'text':text,'language':body['language'],'provider':'nllb-200','reviewRequired':True}
     return TranslationEngine().translate(body,text)
 
-def speech(body,text):
+def speech(body,text,resident=None):
     import numpy as np
     import torch
     import soundfile as sf
@@ -164,10 +164,23 @@ def speech(body,text):
     else:
         from omnivoice import OmniVoice
         device=inference_device()
-        model=OmniVoice.from_pretrained(str(ROOT/'omnivoice'),device_map=device,dtype=torch.float16 if device=='cuda:0' else torch.float32)
-        reference=json.loads((ROOT/'references'/((voice if consistent else language)+'.json')).read_text())
-        data,rate=sf.read(ROOT/'references'/reference['file'],dtype='float32',always_2d=True)
-        prompt=model.create_voice_clone_prompt(ref_audio=(torch.from_numpy(data.T),rate),ref_text=reference['text'])
+        resident = resident if resident is not None else {}
+        model=resident.get('model')
+        if model is None:
+            model=OmniVoice.from_pretrained(str(ROOT/'omnivoice'),device_map=device,dtype=torch.float16 if device=='cuda:0' else torch.float32)
+            resident['model']=model
+        else:
+            model.to(device)
+        profile=voice if consistent else language
+        prompts=resident.setdefault('prompts',{})
+        prompt=prompts.get(profile)
+        if prompt is None:
+            reference=json.loads((ROOT/'references'/(profile+'.json')).read_text())
+            data,rate=sf.read(ROOT/'references'/reference['file'],dtype='float32',always_2d=True)
+            prompt=model.create_voice_clone_prompt(ref_audio=(torch.from_numpy(data.T),rate),ref_text=reference['text'])
+            # Keep cached references on the host between GPU requests.
+            prompt.ref_audio_tokens=prompt.ref_audio_tokens.cpu()
+            prompts[profile]=prompt
         torch.manual_seed(271828 if voice=='female' else 314159)
         audio=model.generate(text=text,language=language if language in ('fr','ln','sw','lua') else None,voice_clone_prompt=prompt,num_step=32)[0]
         rate=model.sampling_rate;provider='national-omnivoice'
