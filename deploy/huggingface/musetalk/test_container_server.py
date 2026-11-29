@@ -19,6 +19,9 @@ class ContainerHTTPTest(unittest.TestCase):
         spec.loader.exec_module(module)
         loaded, release = threading.Event(), threading.Event()
         class FakeEngine:
+            video_ready = True
+            def health(self):
+                return {'services': {'llm': True, 'audio': True, 'video': self.video_ready}}
             def __init__(self, path):
                 release.wait(3)
                 loaded.set()
@@ -41,7 +44,9 @@ class ContainerHTTPTest(unittest.TestCase):
                 r=urllib.request.Request(root+path,data=body,headers={'Content-Type':'application/json'})
                 try:
                     with urllib.request.urlopen(r,timeout=3) as response:
-                        return response.status,json.load(response)
+                        value=json.load(response)
+                        value.pop('startupSeconds',None)
+                        return response.status,value
                 except urllib.error.HTTPError as error:
                     return error.code,json.load(error)
             try:
@@ -51,8 +56,11 @@ class ContainerHTTPTest(unittest.TestCase):
                 self.assertTrue(loaded.wait(3))
                 deadline=time.monotonic()+3
                 while request('/health')[0]!=200 and time.monotonic()<deadline: time.sleep(.01)
-                self.assertEqual(request('/health'),(200,{'ready':True,'failed':False}))
-                self.assertEqual(request('/'),(200,{'ready':True,'failed':False}))
+                self.assertEqual(request('/health'),(200,{'ready':True,'failed':False,'services':{'llm':True,'audio':True,'video':True}}))
+                self.assertEqual(request('/'),(200,{'ready':True,'failed':False,'services':{'llm':True,'audio':True,'video':True}}))
+                FakeEngine.video_ready=False
+                self.assertEqual(request('/health')[1]['ready'],False)
+                FakeEngine.video_ready=True
                 self.assertEqual(request(body=b'{')[0],400)
                 self.assertEqual(request(body=b'')[0],413)
                 self.assertEqual(request('/unknown',body=b'{}')[0],404)

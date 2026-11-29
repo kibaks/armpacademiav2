@@ -4,10 +4,13 @@ import json
 import os
 import threading
 import traceback
+import time
 from handler import EndpointHandler
 
 
 def main():
+    started = time.monotonic()
+    print('ACADEMIA_HTTP_BOOT utc=' + time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), flush=True)
     state = {'handler': None, 'failed': False}
 
     def load():
@@ -35,7 +38,18 @@ def main():
             if self.path not in ('/health', '/'):
                 return self.reply(404, {'error': 'Not found'})
             ready = state['handler'] is not None
-            self.reply(200 if ready else 503, {'ready': ready, 'failed': state['failed']})
+            value = {'ready': ready, 'failed': state['failed']}
+            if ready and hasattr(state['handler'], 'health'):
+                value['startupSeconds'] = round(time.monotonic() - started, 1)
+            if ready:
+                try:
+                    worker = state['handler'].health()
+                    services = worker['services']
+                    value.update(ready=all(services.values()), services=services, failed=worker.get('failed', False))
+                except Exception:
+                    value.update(ready=False, services={'llm': False, 'audio': False, 'video': False})
+            # A responsive adapter is healthy for HF routing even while models load.
+            self.reply(200 if ready else 503, value)
 
         def do_POST(self):
             if self.path != '/':

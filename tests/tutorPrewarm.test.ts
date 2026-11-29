@@ -48,3 +48,23 @@ test('login readiness waits for both speech and video; pending jobs are never su
   state='COMPLETED';const response=await fetch(url,{method:'POST'});assert.equal(response.status,200);assert.equal((await response.json()).ready,true);assert.equal(submits,1);
  }finally{server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));}
 });
+
+
+test('current worker reports model readiness without generating a probe video',async()=>{
+ const env={TUTOR_LLM_PROVIDER:'huggingface',HF_MUSETALK_URL:'https://kibaks-academia-engine-build.hf.space',HF_MUSETALK_TOKEN:'private-test-key',TUTOR_VIDEO_ENABLED:'true'};
+ let services={llm:false,audio:true,video:false},calls=0;
+ const app=express();app.use(createTutorWarmupRouter(env,async(url)=>{
+  calls++;assert.match(String(url),/\/health$/);return Response.json({ready:false,services});
+ }));
+ const server=app.listen(0,'127.0.0.1');await new Promise<void>(r=>server.once('listening',r));
+ try {
+  const url=`http://127.0.0.1:${(server.address() as any).port}/tutor/wake`;
+  for(const expected of [false,false,true]) {
+   const response=await fetch(url,{method:'POST'}),data=await response.json();
+   assert.equal(response.status,expected?200:202);assert.equal(data.ready,expected);
+   assert.deepEqual(data.services,services);
+   services=services.llm?{llm:true,audio:true,video:true}:{llm:true,audio:true,video:false};
+  }
+  assert.equal(calls,3);
+ } finally {server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));}
+});

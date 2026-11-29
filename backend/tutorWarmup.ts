@@ -14,6 +14,12 @@ export function createTutorWarmupRouter(env: NodeJS.ProcessEnv = process.env, re
         headers:{authorization:`Bearer ${config.key}`}, redirect:'error', signal:AbortSignal.timeout(5000),
       });
       if (response.ok) {
+        const health=await response.clone().json().catch(()=>null);
+        if(health?.services && ['llm','audio','video'].every(name=>typeof health.services[name]==='boolean')) {
+          const services={llm:health.services.llm,audio:health.services.audio,video:health.services.video};
+          const ready=services.llm && services.audio && (env.TUTOR_VIDEO_ENABLED!=='true' || services.video);
+          return res.status(ready?200:202).json({ready,phase:ready?'ready':services.llm?'media':'allocation',services});
+        }
         if(env.MUSETALK_PROVIDER==='huggingface' && env.TUTOR_VIDEO_ENABLED==='true') {
           const endpoint=new URL(config.url),signal=AbortSignal.timeout(7000);
           const services={llm:true,audio:true,video:false};

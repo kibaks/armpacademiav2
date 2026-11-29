@@ -50,6 +50,10 @@ class EndpointHandler:
         self.process.terminate()
         raise TimeoutError('Tutor worker startup exceeded ten minutes')
 
+    def health(self):
+        with urllib.request.urlopen('http://127.0.0.1:18061/health', timeout=2) as response:
+            return json.load(response)
+
     def __call__(self, data):
         if not isinstance(data, dict):
             raise ValueError('Expected JSON object')

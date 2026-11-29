@@ -61,7 +61,7 @@ def fit_chat(body, measure, limit=8192):
 
 
 class QwenClient:
-    def __init__(self, package, work):
+    def __init__(self, package, work, wait=True):
         env = os.environ.copy()
         site = work / 'venv-llm/lib/python3.10/site-packages'
         # Never mix MuseTalk's legacy CUDA libraries with the modern LLM runtime.
@@ -70,13 +70,20 @@ class QwenClient:
         self.process = subprocess.Popen([str(work / 'venv-llm/bin/python'),
             str(package / 'qwen_engine.py')], env=env, stderr=subprocess.STDOUT)
         atexit.register(self.process.terminate)
+        self.ready = False
+        if wait:
+            self.wait_ready()
+
+    def wait_ready(self):
         deadline = time.monotonic() + 240
         while time.monotonic() < deadline:
             if self.process.poll() is not None:
                 raise RuntimeError('Qwen process exited; inspect endpoint logs')
             try:
                 with urllib.request.urlopen('http://127.0.0.1:18062/health',timeout=2) as r:
-                    if json.load(r).get('ready'): return
+                    if json.load(r).get('ready'):
+                        self.ready = True
+                        return
             except OSError: pass
             time.sleep(2)
         self.process.terminate()

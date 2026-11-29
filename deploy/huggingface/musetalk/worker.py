@@ -51,6 +51,8 @@ def validate_job_speech(speech):
 
 
 def main():
+    started = time.monotonic()
+    print('ACADEMIA_WORKER_BOOT utc=' + time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), flush=True)
     package, work = map(Path, sys.argv[1:])
     root = work / 'MuseTalk'
     import imageio_ffmpeg
@@ -67,7 +69,16 @@ def main():
     from national_worker import NationalWorker
     from course_motion import read_story, compose, assemble
     from qwen_engine import QwenClient
-    qwen = QwenClient(package, work)
+    qwen = QwenClient(package, work, wait=False)
+    startup = {'audio': False, 'video': False, 'failed': False}
+    def prepare_chat():
+        try:
+            qwen.wait_ready()
+        except Exception:
+            startup['failed'] = True
+            import traceback
+            traceback.print_exc()
+    threading.Thread(target=prepare_chat, daemon=True).start()
     from piper import PiperVoice, SynthesisConfig
     voices={name:PiperVoice.load(str(work / 'voices' / file)) for name,file in [('vivienne','fr_FR-siwis-medium.onnx'),('henri','fr_FR-tom-medium.onnx')]}
     pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
@@ -97,6 +108,7 @@ def main():
             from realtime_engine import RealtimeEngine
             print('ACADEMIA_VIDEO_LOADING', flush=True)
             engine = RealtimeEngine(source)
+            startup['video'] = True
             print('ACADEMIA_VIDEO_READY', flush=True)
         engine.resume()
         return engine
@@ -116,7 +128,7 @@ def main():
 
     national = NationalWorker(package, work, ffmpeg, gpu_session=national_gpu_session)
 
-    print('ACADEMIA_CHAT_READY video=prewarming', flush=True)
+    print('ACADEMIA_WORKER_BOUND llm=loading video=prewarming', flush=True)
     jobs = work / 'jobs'
     jobs.mkdir(exist_ok=True)
     pending = set()
@@ -250,7 +262,8 @@ def main():
             self.wfile.write(binary)
 
         def do_GET(self):
-            self.reply(200 if self.path == '/health' else 404, {'ready': True})
+            services = {'llm': qwen.ready and qwen.process.poll() is None, 'audio': startup['audio'], 'video': startup['video']}
+            self.reply(200 if self.path == '/health' else 404, {'ready': True, 'services': services, 'failed': startup['failed']})
 
         def do_POST(self):
             if self.path != '/predict':
@@ -270,6 +283,8 @@ def main():
                             'mimeType': 'video/mp4', 'durationSeconds': duration,
                             'provider': 'musetalk-huggingface'})
                 if operation == '/chat' and method == 'POST':
+                    if not qwen.ready or qwen.process.poll() is not None:
+                        return self.reply(200, {'statusCode': 503, 'body': {'error': 'Tutor initializing'}})
                     # Give chat a turn between video batches, never simultaneous GPU inference.
                     try:
                         with render_gate.hold(chat=True, timeout=1.5):
@@ -322,11 +337,12 @@ def main():
         try:
             for voice in ('vivienne', 'henri'):
                 synthesize({'text': 'Bonjour.', 'language': 'fr', 'voice': voice})
+            startup['audio'] = True
             # Same ordering as render_audio: never create a second renderer.
             with video_lock:
                 with render_gate.hold():
                     video_engine()
-            print('ACADEMIA_MEDIA_READY', flush=True)
+            print('ACADEMIA_MEDIA_READY startupSeconds=' + str(round(time.monotonic() - started, 1)), flush=True)
         except Exception:
             # A failed warmup must not kill chat; a real job can retry loading.
             import traceback
