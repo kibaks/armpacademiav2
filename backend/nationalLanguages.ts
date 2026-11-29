@@ -43,7 +43,7 @@ async function callNational(path: string, body?: unknown, options: { env?: NodeJ
     headers: { 'content-type': 'application/json', authorization: `Bearer ${config.key}` },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
-  if (response.status === 422) throw new NationalLanguageError('Cette voix ne peut pas lire ce passage avec tous ses caractères. La réponse reste disponible par écrit.', 422);
+  if (response.status === 422) throw new NationalLanguageError(path==='/translate'?'La traduction n’a pas pu être vérifiée. Essayez des phrases plus simples ou consultez la source disponible.':'Cette voix ne peut pas lire ce passage avec tous ses caractères. La réponse reste disponible par écrit.', 422);
   if (!response.ok) throw Object.assign(new NationalLanguageError('Le moteur de langue est momentanément indisponible. Réessayez.', response.status === 429 ? 429 : 503), { upstreamStatus: response.status });
   return response.json();
 }

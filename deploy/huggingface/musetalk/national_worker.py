@@ -2,13 +2,14 @@
 import json,os,time
 from pathlib import Path
 import subprocess,tempfile,threading
-from national_engine import validate
+from national_engine import validate,TranslationReviewRequired
 from national_cache import NationalCache,request_key
+from translation_worker import TranslationClient
 
 class NationalWorker:
     def __init__(self,package,work,ffmpeg,gpu_session=None):
         self.package,self.work,self.ffmpeg=Path(package),Path(work),str(ffmpeg)
-        self.gate=threading.BoundedSemaphore(1);self.gpu_session=gpu_session;self.cache=NationalCache()
+        self.gate=threading.BoundedSemaphore(1);self.gpu_session=gpu_session;self.cache=NationalCache();self.translator=TranslationClient(package,work)
     def capabilities(self):
         manifest=self.work/'national/installed.json'
         if not manifest.is_file() or not (self.work/'venv-national/bin/python').is_file():
@@ -34,7 +35,9 @@ class NationalWorker:
         started=time.monotonic();budget=60 if operation=='translate' else 165
         try:
             result=None
-            if self.gpu_session is not None:
+            if operation=='translate':
+                result=self.translator.request(body,timeout=budget);result['device']='cpu'
+            elif self.gpu_session is not None:
                 try:
                     with self.gpu_session() as ready:
                         if ready:result=self._run(operation,body,'cuda:0',20 if operation=='translate' else 30)
@@ -44,9 +47,13 @@ class NationalWorker:
             if result is None:
                 remaining=budget-(time.monotonic()-started)
                 if remaining<=0:raise TimeoutError('National request deadline')
+                # Free the resident translator before a memory-heavy CPU voice fallback.
+                self.translator.close()
                 result=self._run(operation,body,'cpu',remaining)
             self.cache.put(key,result)
             return 200,{**result,'cacheHit':False}
+        except TranslationReviewRequired:
+            return 422,{'error':'Translation requires review','code':'TRANSLATION_REVIEW_REQUIRED'}
         except Exception as error:
             print('NATIONAL_REQUEST_FAILED',operation,type(error).__name__,flush=True)
             return 503,{'error':'National inference unavailable'}

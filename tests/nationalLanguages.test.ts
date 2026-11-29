@@ -101,3 +101,8 @@ test('HF national translation uses the active private endpoint instead of the re
   }) as typeof fetch});assert.equal(result,'Texte ɛ́ ɔ́');
  }
 });
+
+
+test('a rejected translation is described as a translation issue, not an unavailable voice',async()=>{
+ await assert.rejects(translateTutorReply('Le soumissionnaire prépare son offre.','ln',{env,fetcher:async()=>Response.json({error:'Translation requires review'},{status:422})}), /traduction n’a pas pu être vérifiée/);
+});

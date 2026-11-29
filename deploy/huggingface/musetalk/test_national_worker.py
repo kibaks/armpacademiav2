@@ -15,12 +15,10 @@ class NationalTest(unittest.TestCase):
    root=Path(tmp);(root/'national').mkdir();(root/'national/installed.json').write_text(json.dumps({'translation':['ln','sw','kg','lua'],'speech':['ln','sw','kg','lua']}))
    (root/'venv-national/bin').mkdir(parents=True);(root/'venv-national/bin/python').touch()
    worker=NationalWorker(root,root,'ffmpeg')
-   def run(args,**kwargs):
-    self.assertEqual(kwargs['env']['CUDA_VISIBLE_DEVICES'],'')
-    self.assertGreater(kwargs['timeout'],50);self.assertLessEqual(kwargs['timeout'],60)
-    Path(args[-1]).write_text(json.dumps({'text':'Mbote.','language':'ln'}))
-   with patch('national_worker.subprocess.run',side_effect=run):
+   with patch.object(worker.translator,'request',return_value={'text':'Mbote.','language':'ln'}) as request:
     code,result=worker.request('translate',{'text':'Bonjour.','language':'ln'});self.assertEqual(code,200);self.assertEqual(result['language'],'ln')
+    worker.request('translate',{'text':'Bonjour.','language':'ln'})
+    request.assert_called_once_with({'text':'Bonjour.','language':'ln'},timeout=60)
    worker.gate.acquire()
    self.assertEqual(worker.request('speech',{'text':'Mbote.','language':'ln'})[0],429)
    worker.gate.release()

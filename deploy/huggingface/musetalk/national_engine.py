@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 import subprocess
 import sys
+import time
 import unicodedata
 
 LANGUAGES={'fr':'fra_Latn','ln':'lin_Latn','sw':'swh_Latn','kg':'kon_Latn','lua':'lua_Latn'}
@@ -51,36 +52,98 @@ def legal_context(text):
         return term
     return LEGAL_TERMS.sub(explain,text),originals
 
+class TranslationReviewRequired(RuntimeError):
+    pass
+
+
+def french_copy(text):
+    """Narrow guard for French prose copied into a national-language result."""
+    words=re.findall(r"[^\W\d_]+",text.casefold(),re.UNICODE)
+    common={'le','la','les','un','une','des','de','du','et','est','en','pour','avec','son','sa','ses','se','dans','qui','que','ce','cette','ces','au','aux','doit','doivent','sont','sur','pas'}
+    citations={'article','articles','art','loi','décret','arrêté','n','du','de','la','le','et','au','aux','relative','relatif','marchés','publics','rdc','janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'}
+    if any(char.isdigit() for char in text) and set(words)<=citations:return False
+    count=sum(word in common for word in words)
+    return len(words)>=6 and count>=4 and count/len(words)>=.45
+
+
+def translation_segments(text, measure, limit=480):
+    """Keep all original characters; split only long inputs at word boundaries."""
+    if measure(text)<=limit:return [text]
+    ends=[match.end() for match in re.finditer(r'\S+\s*',text)]
+    chunks=[];start=0;word=0
+    while start<len(text):
+        low=word;high=len(ends)-1;best=-1
+        while low<=high:
+            mid=(low+high)//2
+            if measure(text[start:ends[mid]])<=limit:best=mid;low=mid+1
+            else:high=mid-1
+        if best<word:raise ValueError('A word exceeds the complete translation limit')
+        end=ends[best]
+        # Prefer a sentence boundary near the end to preserve its full context.
+        candidates=list(re.finditer(r'[.!?]\s+',text[start:end]))
+        if end<len(text) and candidates and candidates[-1].end()>=(end-start)//2:
+            proposed=start+candidates[-1].end()
+            if proposed in ends:end=proposed;best=ends.index(end)
+        chunks.append(text[start:end]);start=end;word=best+1
+    return chunks
+
+
+class TranslationEngine:
+    """One local model shared by successive directions, never concurrent tokenizers."""
+    def __init__(self):
+        import threading
+        import torch
+        from transformers import AutoTokenizer,AutoModelForSeq2SeqLM
+        self.lock = threading.Lock()
+        self.torch = torch
+        self.device = inference_device()
+        self.tokenizer = AutoTokenizer.from_pretrained(ROOT/'translation',src_lang=LANGUAGES['fr'],local_files_only=True,trust_remote_code=False)
+        self.model = AutoModelForSeq2SeqLM.from_pretrained(ROOT/'translation',local_files_only=True,trust_remote_code=False,dtype=torch.float16 if self.device=='cuda:0' else torch.float32).eval().to(self.device)
+
+    def translate(self,body,text,deadline=None):
+        source=body.get('sourceLanguage','fr');target=body['language']
+        if source==target:return {'text':text,'language':target,'provider':'nllb-200','reviewRequired':True}
+        with self.lock:
+            self.tokenizer.src_lang = LANGUAGES[source]
+            return self._translate(body,text,deadline)
+
+    def _translate(self,body,text,deadline=None):
+        torch,tokenizer,model,device=self.torch,self.tokenizer,self.model,self.device
+        source=body.get('sourceLanguage','fr');target=body['language']
+        out=[];official=[]
+        for paragraph in text.split('\n'):
+            if deadline is not None and time.monotonic()>=deadline:raise TimeoutError('Translation deadline')
+            if not paragraph.strip():out.append(paragraph);continue
+            # Translate full sentences with explicit purchasing context. Splitting
+            # around opaque placeholders caused French copies and unrelated output
+            # in low-resource languages. Retain the original official terms below.
+            contextual,terms=legal_context(paragraph) if source=='fr' else (paragraph,[])
+            for term in terms:
+                if term not in official:official.append(term)
+            translated=[]
+            measure=lambda value:len(tokenizer(value,truncation=False).input_ids)
+            for contextual in translation_segments(contextual,measure):
+                if deadline is not None and time.monotonic()>=deadline:raise TimeoutError('Translation deadline')
+                inputs=tokenizer(contextual,return_tensors='pt',truncation=False).to(device)
+                with torch.inference_mode():
+                    tokens=model.generate(**inputs,forced_bos_token_id=tokenizer.convert_tokens_to_ids(LANGUAGES[target]),max_new_tokens=768,num_beams=3,**({'max_time':max(.1,deadline-time.monotonic())} if deadline is not None else {}))
+                ids=tokens[0].tolist()
+                while ids and ids[-1]==tokenizer.pad_token_id:ids.pop()
+                if not ids or ids[-1]!=tokenizer.eos_token_id:raise RuntimeError('Incomplete translation')
+                result=tokenizer.decode(tokens[0],skip_special_tokens=True).strip()
+                if not result:raise RuntimeError('Empty translation')
+                if source=='fr' and target!='fr' and french_copy(result):
+                    raise TranslationReviewRequired('French prose copied into a national-language answer')
+                translated.append(unicodedata.normalize('NFC',result))
+            out.append(' '.join(translated))
+        if official:out.extend(['','Repères ARMP : '+ ' ; '.join(official)+'.'])
+        return {'text':'\n'.join(out),'language':target,'provider':'nllb-200','reviewRequired':True,'officialTermsPreserved':True,'officialTerms':official}
+
+
 def translate(body,text):
-    import torch
-    from transformers import AutoTokenizer,AutoModelForSeq2SeqLM
-    source=body.get('sourceLanguage','fr');target=body['language']
-    if source==target:return {'text':text,'language':target,'provider':'nllb-200','reviewRequired':True}
-    folder=ROOT/'translation'
-    tokenizer=AutoTokenizer.from_pretrained(folder,src_lang=LANGUAGES[source],local_files_only=True,trust_remote_code=False)
-    device=inference_device()
-    model=AutoModelForSeq2SeqLM.from_pretrained(folder,local_files_only=True,trust_remote_code=False,dtype=torch.float16 if device=='cuda:0' else torch.float32).eval().to(device)
-    out=[];official=[]
-    for paragraph in text.split('\n'):
-        if not paragraph.strip():out.append(paragraph);continue
-        # Translate full sentences with explicit purchasing context. Splitting
-        # around opaque placeholders caused French copies and unrelated output
-        # in low-resource languages. Retain the original official terms below.
-        contextual,terms=legal_context(paragraph) if source=='fr' else (paragraph,[])
-        for term in terms:
-            if term not in official:official.append(term)
-        inputs=tokenizer(contextual,return_tensors='pt',truncation=False).to(device)
-        if inputs.input_ids.shape[1]>480:raise ValueError('Paragraph too long for complete translation')
-        with torch.inference_mode():
-            tokens=model.generate(**inputs,forced_bos_token_id=tokenizer.convert_tokens_to_ids(LANGUAGES[target]),max_new_tokens=768,num_beams=3)
-        ids=tokens[0].tolist()
-        while ids and ids[-1]==tokenizer.pad_token_id:ids.pop()
-        if not ids or ids[-1]!=tokenizer.eos_token_id:raise RuntimeError('Incomplete translation')
-        result=tokenizer.decode(tokens[0],skip_special_tokens=True).strip()
-        if not result:raise RuntimeError('Empty translation')
-        out.append(unicodedata.normalize('NFC',result))
-    if official:out.extend(['','Repères ARMP : '+ ' ; '.join(official)+'.'])
-    return {'text':'\n'.join(out),'language':target,'provider':'nllb-200','reviewRequired':True,'officialTermsPreserved':True,'officialTerms':official}
+    if body.get('sourceLanguage','fr') == body['language']:
+        return {'text':text,'language':body['language'],'provider':'nllb-200','reviewRequired':True}
+    return TranslationEngine().translate(body,text)
 
 def speech(body,text):
     import numpy as np
