@@ -1,3 +1,4 @@
+import { createActiveTutorWake } from './utils/activeTutorWake';
 import { EngineStartupNotice } from './components/EngineStartupNotice';
 import { prepareInitiationVideos, clearGeneratedInitiationVideos } from './utils/initiationVideoBackground';
 import { preloadCourseVideos, clearCourseVideoPreload } from './utils/courseVideoPreload';
@@ -362,13 +363,19 @@ export default function App() {
   useEffect(() => {
     const uid = auth.currentUser?.uid;
     if (!isAuthenticated || uid !== storedProfile.id) return;
-    return watchSessionIdle(
-      () => { void authenticatedFetch('/api/auth/activity', {method:'POST'}).then(response => {
+    const controller = new AbortController();
+    const wakeActiveEngine = createActiveTutorWake();
+    const stop = watchSessionIdle(
+      () => { void authenticatedFetch('/api/auth/activity', {method:'POST',signal:controller.signal}).then(response => {
         if (response.status === 401) window.dispatchEvent(new CustomEvent('academia-session-required', {detail:{uid,code:'SESSION_INVALID'}}));
+        if (response.ok && !controller.signal.aborted && auth.currentUser?.uid === uid) {
+          void wakeActiveEngine(() => authenticatedFetch('/api/ai/tutor/wake', {method:'POST', signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])}));
+        }
       }).catch(() => {}); },
       () => { window.dispatchEvent(new CustomEvent('academia-session-required', {detail:{uid,code:'SESSION_INVALID'}})); },
       `academia-last-activity:${uid}`,
     );
+    return () => { controller.abort(); stop(); };
   }, [isAuthenticated, storedProfile.id]);
   useEffect(() => {
     if (!isAuthenticated || auth.currentUser?.uid !== storedProfile.id) return;
