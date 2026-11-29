@@ -62,12 +62,8 @@ def main():
     os.environ['PATH'] = str(binary_dir) + os.pathsep + os.environ['PATH']
     os.chdir(root)
     sys.path[:0] = [str(package), str(root)]
-    source = root / 'data/academia/source.mp4'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'data/academia/source-input.mp4',
-        '-an', '-vf', 'fps=25,scale=-2:480,setpts=PTS-STARTPTS', '-c:v', 'libx264',
-        '-preset', 'fast', str(source)], check=True, timeout=60)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i',
-        'anullsrc=r=16000:cl=mono', '-t', '2', 'data/academia/reply.wav'], check=True, timeout=30)
+    from prepare_avatar import prepare_source
+    source = prepare_source(root)
     from national_worker import NationalWorker
     from course_motion import read_story, compose, assemble
     from qwen_engine import QwenClient

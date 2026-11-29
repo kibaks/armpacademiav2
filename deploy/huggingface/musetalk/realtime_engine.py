@@ -47,12 +47,12 @@ class RealtimeEngine:
     def __init__(self, source):
         import torch
         from transformers import WhisperModel
-        import scripts.realtime_inference as rt
         from musetalk.utils.audio_processor import AudioProcessor
-        from musetalk.utils.face_parsing import FaceParsing
 
         torch.set_num_threads(4)
-        rt.args = SimpleNamespace(version='v15', extra_margin=10, parsing_mode='jaw')
+        # The common path never imports preprocessing: importing the upstream
+        # script alone loads DWPose and S3FD, even when materials are cached.
+        rt = SimpleNamespace()
         rt.device = torch.device('cuda:0')
         rt.vae, rt.unet, rt.pe = load_video_models(rt.device)
         rt.pe = rt.pe.half().to(rt.device)
@@ -64,14 +64,24 @@ class RealtimeEngine:
         rt.whisper = WhisperModel.from_pretrained('models/whisper').to(
             device=rt.device, dtype=rt.weight_dtype).eval()
         rt.whisper.requires_grad_(False)
-        rt.fp = FaceParsing(left_cheek_width=90, right_cheek_width=90)
         avatar_id = 'academia-' + hashlib.sha256(Path(source).read_bytes()).hexdigest()[:16]
         cache = Path(f'results/v15/avatars/{avatar_id}')
         prepared = all((cache / name).exists() for name in ('latents.pt', 'coords.pkl', 'mask_coords.pkl', 'avator_info.json'))
         if not prepared and cache.exists():
             # Official Avatar otherwise prompts interactively after interrupted prep.
             shutil.rmtree(cache)
-        self.avatar = rt.Avatar(avatar_id, str(source), 0, 20, not prepared)
+        if prepared and (cache / 'academia-ready.json').is_file():
+            from cached_avatar import load_avatar
+            self.avatar = load_avatar(cache)
+            print('ACADEMIA_AVATAR_CACHE_HIT', flush=True)
+        else:
+            # Compatibility only; new images ship complete CPU-baked materials.
+            import scripts.realtime_inference as upstream
+            from musetalk.utils.face_parsing import FaceParsing
+            upstream.args = SimpleNamespace(version='v15', extra_margin=10, parsing_mode='jaw')
+            upstream.vae = rt.vae
+            upstream.fp = FaceParsing(left_cheek_width=90, right_cheek_width=90)
+            self.avatar = upstream.Avatar(avatar_id, str(source), 0, 20, not prepared)
         self.rt = rt
         self.compositor = FaceCompositor()
         # Prime CUDA kernels before accepting a user request.
