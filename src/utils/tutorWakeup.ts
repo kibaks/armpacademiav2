@@ -23,6 +23,7 @@ export async function requestTutorWithWakeup(request: () => Promise<Response>, o
       error: 'Le moteur reste indisponible. Votre question reste dans la conversation ; réessayez dans un instant.',
     }, {status:503});
     if (data.code === 'TUTOR_WARMING') options.onWarming?.();
-    await wait(12000, options.signal);
+    // A busy GPU is already awake; retry promptly after the current video batch.
+    await wait(data.code === 'TUTOR_BUSY' ? 1000 : 12000, options.signal);
   }
 }

@@ -23,3 +23,12 @@ test('a failed lookahead can be retried and never skips a part',async()=>{
  await assert.rejects(q.advance()!,/network/);assert.equal(q.index,1);
  assert.equal(await q.load(),'suite');assert.equal(q.index,1);
 });
+
+test('a medium explanation starts with one short complete sentence while keeping its full continuation',()=>{
+ const first='Le marché de fournitures concerne la livraison de biens à l’autorité contractante.';
+ const next='Une prestation intellectuelle mobilise principalement une expertise pour une étude, un conseil ou une analyse.';
+ const text=first+' '+next;
+ assert.ok(text.length<420);assert.ok(text.length>180);
+ const parts=splitTutorVideoText(text);
+ assert.deepEqual(parts,[first,next]);assert.equal(parts.join(' '),text);
+});

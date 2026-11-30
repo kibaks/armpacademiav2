@@ -24,9 +24,9 @@ test('logout, cancellation and a ten minute deadline stop cold-start retries',as
 });
 
 test('a video holding the GPU queues chat without falsely announcing another cold start',async()=>{
- let calls=0,warmNotices=0;
+ let calls=0,warmNotices=0;const waits:number[]=[];
  const response=await requestTutorWithWakeup(async()=>++calls===1?Response.json({code:'TUTOR_BUSY'},{status:503}):Response.json({reply:'Texte disponible.'}),{
-  currentSession:()=>true,onWarming:()=>{warmNotices++;},wait:async()=>{},
+  currentSession:()=>true,onWarming:()=>{warmNotices++;},wait:async ms=>{waits.push(ms);},
  });
- assert.equal((await response.json()).reply,'Texte disponible.');assert.equal(calls,2);assert.equal(warmNotices,0);
+ assert.equal((await response.json()).reply,'Texte disponible.');assert.equal(calls,2);assert.equal(warmNotices,0);assert.deepEqual(waits,[1000]);
 });

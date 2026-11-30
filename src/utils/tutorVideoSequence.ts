@@ -1,11 +1,11 @@
 /** Sentence boundaries first; every word and punctuation mark stays in the narration. */
 export function splitTutorVideoText(text: string): string[] {
   const normalized=text.trim();
-  if(normalized.length<=420) return [normalized];
+  if(normalized.length<=180) return [normalized];
   const sentences=Array.from(new Intl.Segmenter('fr',{granularity:'sentence'}).segment(normalized),s=>s.segment.trim()).filter(Boolean);
   const parts:string[]=[];let part='';
   for(const sentence of sentences) {
-    const limit=parts.length?480:280;
+    const limit=parts.length?480:180;
     if(part && part.length+sentence.length+1>limit) {parts.push(part);part='';}
     // A very long sentence still cannot exceed the worker's input limit.
     if(sentence.length>900) {

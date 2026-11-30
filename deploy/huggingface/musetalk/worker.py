@@ -79,8 +79,9 @@ def main():
             import traceback
             traceback.print_exc()
     threading.Thread(target=prepare_chat, daemon=True).start()
-    from piper import PiperVoice, SynthesisConfig
-    voices={name:PiperVoice.load(str(work / 'voices' / file)) for name,file in [('vivienne','fr_FR-siwis-medium.onnx'),('henri','fr_FR-tom-medium.onnx')]}
+    from piper import SynthesisConfig
+    from piper_voice import load_voice
+    voices={name:load_voice(str(work / 'voices' / file)) for name,file in [('vivienne','fr_FR-siwis-medium.onnx'),('henri','fr_FR-tom-medium.onnx')]}
     pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
     from video_pipeline import GpuGate
     render_gate, jobs_lock = GpuGate(), threading.Lock()
