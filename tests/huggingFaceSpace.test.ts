@@ -29,3 +29,14 @@ test('transient metadata outages remain retryable while denied access and cancel
  const abort=new AbortController();abort.abort();
  await assert.rejects(preparePrivateSpace('key',async()=>{throw new DOMException('cancelled','AbortError');},abort.signal),/cancelled/);
 });
+
+test('voice, text and video share a bounded ready window instead of repeating the control-plane request',async t=>{
+ let now=100000,calls=0;let stage='RUNNING';t.mock.method(Date,'now',()=>now);
+ const request:typeof fetch=async()=>{calls++;return Response.json({runtime:{stage}});};
+ assert.equal(await preparePrivateSpace('session-key',request),true);
+ now+=12000;assert.equal(await preparePrivateSpace('session-key',request),true);
+ now+=17000;assert.equal(await preparePrivateSpace('session-key',request),true);
+ assert.equal(calls,1);
+ now+=1000;stage='APP_STARTING';assert.equal(await preparePrivateSpace('session-key',request),false);assert.equal(calls,2);
+ assert.equal(await preparePrivateSpace('another-key',request),false);assert.equal(calls,3);
+});

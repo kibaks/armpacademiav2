@@ -8,7 +8,7 @@ export async function preparePrivateSpace(key: string, request: typeof fetch, si
   const cacheKey=createHash('sha256').update(key).digest('hex');
   let cache=readiness.get(request);
   if (!cache) {cache=new Map();readiness.set(request,cache);}
-  if (Date.now()-(cache.get(cacheKey) || 0)<2000) return true;
+  if (Date.now()-(cache.get(cacheKey) || 0)<30000) return true;
   let metadata: Response;
   try { metadata=await request('https://huggingface.co/api/spaces/kibaks/academia-engine-build', {
     headers:{authorization:`Bearer ${key}`}, redirect:'error',
