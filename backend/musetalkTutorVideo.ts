@@ -11,7 +11,7 @@ import { normalizeVideoText } from './syncTutorVideo.js';
 import { synthesizePiperTutor } from './piperTutorSpeech.js';
 import { synthesizeCartesiaTutor } from './cartesiaTutorSpeech.js';
 import { synthesizeElevenTutor } from './elevenTutorSpeech.js';
-import { isHuggingFaceVideo, huggingFaceVideoRequest, saveVideoPayload, loadVideoPayload, purgeExpiredVideoCache } from './huggingFaceTutorVideo.js';
+import { isHuggingFaceVideo, huggingFaceVideoRequest, saveVideoPayload, loadVideoPayload, purgeExpiredVideoCache, retainedTutorVideo } from './huggingFaceTutorVideo.js';
 
 type Deps = { env?: NodeJS.ProcessEnv; db?: () => any; authenticate?: RequestHandler; fetcher?: typeof fetch;
   synthesize?: (text: string, persona: string) => Promise<{ audioBuffer: Buffer; mimeType: string } | null> };
@@ -66,7 +66,7 @@ export function createMuseTalkTutorVideoRouter(deps: Deps = {}) {
         if (existing.exists) {
           const job = existing.data();
           const fresh=typeof job?.createdAt==='number' && Date.now()-job.createdAt<86400000;
-          if (fresh && job?.status === 'COMPLETED') return 'completed';
+          if ((fresh || (hf && retainedTutorVideo(job))) && job?.status === 'COMPLETED') return 'completed';
           if (fresh && (lesson || hf) && job?.status === 'FAILED' && req.body?.retry === true) return 'retry';
           if (fresh) return 'existing';
         }
@@ -170,7 +170,7 @@ export function createMuseTalkTutorVideoRouter(deps: Deps = {}) {
   const owned = async (req: any) => {
     if (!/^[a-f0-9]{64}$/.test(req.params.id)) return null;
     const ref = db().collection('musetalkTutorJobs').doc(req.params.id), job = (await ref.get()).data();
-    return job?.uid === req.identity.uid && Date.now() - job.createdAt < 86400000 ? { ref, job } : null;
+    return job?.uid === req.identity.uid && (Date.now() - job.createdAt < 86400000 || (hf && retainedTutorVideo(job))) ? { ref, job } : null;
   };
   router.get('/:id', async (req: any, res) => {
     try {
@@ -261,7 +261,12 @@ export function createMuseTalkTutorVideoRouter(deps: Deps = {}) {
       const entry = await owned(req); if (!entry) return res.sendStatus(404);
       res.type('video/mp4').set('X-Accel-Buffering', 'no');
       // Authentication and ownership stay on our API; HF credentials never leave it.
+      const recording: Buffer[] = [];
+      let recordingBytes = 0;
       await streamHuggingFaceVideo(req.params.id, remote, async bytes => {
+        recordingBytes += bytes.length;
+        if(recordingBytes > 24_000_000)throw new Error('Video too large');
+        recording.push(Buffer.from(bytes));
         if (res.destroyed) throw new Error('Playback closed');
         if (!res.headersSent) res.flushHeaders();
         if (!res.write(bytes)) await new Promise<void>(resolve => {
@@ -269,8 +274,11 @@ export function createMuseTalkTutorVideoRouter(deps: Deps = {}) {
           res.once('drain', done);res.once('close', done);
         });
       }, abort.signal);
-      // Leave completion caching to the ordinary status/media route. A failed
-      // stream falls back to that same idempotent job, never a different answer.
+      // Persist the complete bytes already relayed: no second GPU generation or
+      // second download is needed when the learner chooses replay later.
+      if(abort.signal.aborted)throw new Error('Playback closed');
+      await saveVideoPayload(entry.ref,'video',Buffer.concat(recording));
+      await entry.ref.update({status:'COMPLETED'});
       return res.end();
     } catch { if (res.headersSent) return res.destroy(); return res.sendStatus(503); }
     finally {res.off('close', close);}

@@ -333,3 +333,24 @@ test('national progressive video queues its original language and speaker, with 
   const status=await h.request(`${h.base}/${result.id}`,{headers:{authorization:'owner'}});assert.equal(status.status,200);
  }
 });
+
+test('a fully streamed tutor recording replays days later without waking the GPU',async()=>{
+ const h=await harness('STREAMING',false,true,true);
+ const submit=()=>h.request(h.base,{method:'POST',headers:{authorization:'owner','content-type':'application/json'},body:JSON.stringify({text:'Mbote. Tokoyekola elongo.',persona:'vivienne',language:'ln',progressive:true})});
+ const {id}=await(await submit()).json();
+ const owner={headers:{authorization:'owner'}};
+ const streamed=await h.request(`${h.base}/${id}/stream`,owner);
+ assert.equal(await streamed.text(),'fragment');
+ const job=h.records.get(`musetalkTutorJobs/${id}`);
+ assert.equal(job.status,'COMPLETED');assert.equal(job.videoBytes,8);
+ assert.equal(job.hfCacheExpiresAt,Number.MAX_SAFE_INTEGER);
+ job.createdAt=Date.now()-30*86400000;
+ h.setWorkerStatus('WARMING');const counts=h.counts();
+ const replay=await submit();
+ assert.equal(replay.status,200);assert.equal((await replay.json()).status,'COMPLETED');
+ const media=await h.request(`${h.base}/${id}/media`,owner);
+ assert.equal(media.status,200);assert.equal(await media.text(),'fragment');
+ assert.deepEqual(h.counts(),counts);
+ assert.equal((await h.request(`${h.base}/${id}/media`,{headers:{authorization:'other'}})).status,404);
+ assert.equal((await h.request(`${h.base}/${id}/media`)).status,401);
+});

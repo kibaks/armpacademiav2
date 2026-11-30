@@ -4,6 +4,13 @@ import { trustedHuggingFaceEndpoint } from './huggingFaceEndpoint.js';
 /** Private HF JSON transport and durable, owner-checked cache used by MuseTalk routes. */
 const PART_BYTES = 450_000;
 const MAX_BYTES = 24_000_000;
+// Completed recordings are learning material, not a one-day generation lease.
+export const RETAINED_VIDEO_EXPIRY = Number.MAX_SAFE_INTEGER;
+export function retainedTutorVideo(job: any) {
+  return job?.status === 'COMPLETED' &&
+    ((typeof job.videoBlobPath === 'string' && job.videoBlobPath.length > 0) ||
+     (Number.isInteger(job.videoParts) && job.videoParts > 0 && job.videoParts <= 54));
+}
 export const isHuggingFaceVideo = (env: NodeJS.ProcessEnv) => env.MUSETALK_PROVIDER === 'huggingface';
 
 export async function huggingFaceVideoRequest(endpoint: URL, key: string, path: string, init: RequestInit, request: typeof fetch): Promise<Response> {
@@ -40,14 +47,14 @@ export async function saveVideoPayload(ref: any, kind: 'audio' | 'video', bytes:
   if(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID) {
     if(!/^[a-f0-9]{64}$/.test(ref.id))throw new Error('Invalid video identifier');
     const blob=await blobOps.put(`academia/tutor/${ref.id}/${kind}.${kind==='video'?'mp4':'mp3'}`,bytes,{access:'private',addRandomSuffix:true,contentType:kind==='video'?'video/mp4':'audio/mpeg'});
-    try {await ref.update({[`${kind}BlobPath`]:blob.pathname,[`${kind}Bytes`]:bytes.length,hfCacheExpiresAt:Date.now()+86400000});}
+    try {await ref.update({[`${kind}BlobPath`]:blob.pathname,[`${kind}Bytes`]:bytes.length,hfCacheExpiresAt:kind==='video'?RETAINED_VIDEO_EXPIRY:Date.now()+86400000});}
     catch(error){await blobOps.del(blob.pathname).catch(()=>{});throw error;}
     return;
   }
   const count = Math.ceil(bytes.length / PART_BYTES);
   // Each document remains well below Firestore's 1 MiB document limit.
   for (let i=0; i<count; i++) await ref.collection('hfPayload').doc(`${kind}-${i}`).set({data:bytes.subarray(i*PART_BYTES,(i+1)*PART_BYTES).toString('base64')});
-  await ref.update({[`${kind}Parts`]:count,[`${kind}Bytes`]:bytes.length,hfCacheExpiresAt:Date.now()+86400000});
+  await ref.update({[`${kind}Parts`]:count,[`${kind}Bytes`]:bytes.length,hfCacheExpiresAt:kind==='video'?RETAINED_VIDEO_EXPIRY:Date.now()+86400000});
 }
 
 export async function loadVideoPayload(ref: any, job: any, kind: 'audio' | 'video', blobOps={get:getBlob}) {
@@ -77,6 +84,10 @@ export async function purgeExpiredVideoCache(db: any) {
   const expired=await db.collection('musetalkTutorJobs').where('hfCacheExpiresAt','<',Date.now()).limit(1).get();
   for(const entry of expired.docs){
     const job=entry.data();
+    if(retainedTutorVideo(job)) {
+      await entry.ref.update({hfCacheExpiresAt:RETAINED_VIDEO_EXPIRY});
+      continue;
+    }
     for(const kind of ['audio','video']) {
       const blobPath=job[`${kind}BlobPath`];if(typeof blobPath==='string' && blobPath.startsWith(`academia/tutor/${entry.id}/`))await deleteBlob(blobPath);
       const count=job[`${kind}Parts`];

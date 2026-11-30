@@ -21,3 +21,12 @@ test('existing Firestore media remains readable',async()=>{
  const bytes=Buffer.from('legacy recording');const ref={collection:()=>({doc:()=>({get:async()=>({data:()=>({data:bytes.toString('base64')})})})})};
  assert.deepEqual(await loadVideoPayload(ref,{audioParts:1,audioBytes:bytes.length},'audio'),bytes);
 });
+
+test('cleanup preserves completed recordings and migrates their old one-day expiry',async()=>{
+ const {purgeExpiredVideoCache}=await import('../backend/huggingFaceTutorVideo');
+ let patch:any;let removed=false;
+ const entry={id:'a'.repeat(64),data:()=>({status:'COMPLETED',videoParts:1,videoBytes:8}),ref:{update:async(value:any)=>{patch=value;},delete:async()=>{removed=true;}}};
+ const query:any={where:()=>query,limit:()=>query,get:async()=>({docs:[entry]})};
+ await purgeExpiredVideoCache({collection:()=>query});
+ assert.equal(removed,false);assert.equal(patch.hfCacheExpiresAt,Number.MAX_SAFE_INTEGER);
+});
