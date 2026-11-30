@@ -21,8 +21,13 @@ Rédige la réponse dans cette langue. Cette préférence remplace uniquement la
 Conserve les noms propres, les références juridiques et les signes diacritiques Unicode. N’invente pas de tons ni de traduction technique incertaine : conserve le terme juridique français entre parenthèses et signale l’incertitude. Ne prétends pas maîtriser une variante que tu ne connais pas. Ne transpose pas les règles phonétiques françaises aux langues nationales. Le libellé « Exemple fictif : » reste inchangé pour identifier les illustrations.`;
 }
 
+/** Remove only the translator's appended footer, preserving the answer itself. */
+export function stripNationalArmpFooter(text: string) {
+  return text.normalize('NFC').replace(/\n+Repères ARMP[ \t]*:[^\n]*[ \t\n]*$/u, '').trim();
+}
+
 export function normalizeNationalSpeech(text: string) {
-  return text.normalize('NFC').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*#`_>]/g, '').replace(/\s+/g, ' ').trim();
+  return stripNationalArmpFooter(text).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*#`_>]/g, '').replace(/\s+/g, ' ').trim();
 }
 export function nationalVoiceAvailable(language: TutorLanguage, text = '') {
   return ['fr', 'ln', 'sw', 'kg', 'lua'].includes(language);

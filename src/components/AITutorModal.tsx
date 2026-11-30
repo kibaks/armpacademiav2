@@ -1,4 +1,4 @@
-import { TUTOR_LANGUAGES, tutorLanguage, normalizeNationalSpeech, nationalVoiceAvailable, type TutorLanguage } from '../../shared/tutorLanguages';
+import { TUTOR_LANGUAGES, tutorLanguage, stripNationalArmpFooter, normalizeNationalSpeech, nationalVoiceAvailable, type TutorLanguage } from '../../shared/tutorLanguages';
 import { ReferenceExplanationStage } from './ReferenceExplanationStage';
 import { synthesizeVoiceNote } from '../utils/synthesizeVoiceNote';
 import { tutorHistoryForStorage, tutorAudioMime } from '../../shared/tutorVoice';
@@ -1452,7 +1452,8 @@ export const AITutorModal: React.FC<AITutorModalProps> = ({
 
             {/* 2. Fil de Discussion Questions / Réponses */}
             <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 bg-gradient-to-b from-white to-slate-50/70 dark:from-slate-900 dark:to-slate-950">
-              {messages.map((msg, msgIdx) => {
+              {messages.map((storedMsg, msgIdx) => {
+                const msg = storedMsg.sender === 'tuteur' && tutorLanguage(storedMsg.language) !== 'fr' ? {...storedMsg,text:stripNationalArmpFooter(storedMsg.text)} : storedMsg;
                 const isThisMsgSpeaking = isSpeaking && activeSpeakingMsgId === msg.id;
                 const illustratedReply = tutorLanguage(msg.language) === 'fr' && msg.sender === 'tuteur' && msg.id.startsWith('bot-') && !msg.interactiveQuiz && msg.text.trim().split(/\s+/).length >= 18;
                 const previousQuestion = messages.slice(0,msgIdx).reverse().find(m=>m.sender==='user');

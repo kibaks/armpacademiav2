@@ -1,7 +1,7 @@
 import { huggingFaceVideoRequest, isHuggingFaceVideo } from './huggingFaceTutorVideo.js';
 import type { RequestHandler, Response as ExpressResponse } from 'express';
 import { qwenTutorConfig } from './qwenTutor.js';
-import { tutorLanguage, type TutorLanguage } from '../shared/tutorLanguages.js';
+import { tutorLanguage, stripNationalArmpFooter, type TutorLanguage } from '../shared/tutorLanguages.js';
 
 export function nationalLanguageConfig(env: NodeJS.ProcessEnv = process.env) {
   // The new worker lives with the active dialogue gateway, which can differ from
@@ -52,7 +52,9 @@ export async function translateTutorReply(text: string, language: TutorLanguage,
   if (language === sourceLanguage) return text;
   const result = await callNational('/translate', { text, sourceLanguage, language }, options);
   if (result.language !== language || typeof result.text !== 'string' || !result.text.trim() || result.text.length > 18000) throw new NationalLanguageError('La traduction reçue est incomplète. Réessayez.');
-  return result.text.normalize('NFC');
+  const translated=language==='fr'?result.text.normalize('NFC'):stripNationalArmpFooter(result.text);
+  if(!translated.trim())throw new NationalLanguageError('La traduction reçue est incomplète. Réessayez.');
+  return translated;
 }
 export async function sendTutorReply(res: ExpressResponse, payload: { reply: string; [key: string]: unknown }, language: TutorLanguage) {
   try {
@@ -76,7 +78,7 @@ export async function nationalSpeechPayload(text: string, language: TutorLanguag
   const consistent = (options.env || process.env).TUTOR_CONSISTENT_VOICE === 'true';
   const voice = options.voice === 'henri' ? 'male' : 'female';
   if (!['ln', 'sw', 'kg', 'lua'].includes(language) && !(consistent && language === 'fr')) throw new NationalLanguageError('Aucune voix n’est installée pour cette langue.', 422);
-  const data = await callNational('/speech', { text: text.normalize('NFC'), language, ...(consistent ? { voice, voiceMode: 'consistent' } : {}) }, options);
+  const data = await callNational('/speech', { text: language==='fr'?text.normalize('NFC'):stripNationalArmpFooter(text), language, ...(consistent ? { voice, voiceMode: 'consistent' } : {}) }, options);
   if (data.language !== language || data.provider !== (consistent || language !== 'sw' ? 'national-omnivoice' : 'national-vits') || (consistent && data.voiceId !== `academia-${voice}-v1`) || data.mimeType !== 'audio/mpeg' || typeof data.audioData !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(data.audioData) || data.audioData.length > 5_333_336) throw new NationalLanguageError('La voix reçue est invalide.');
   const audio = Buffer.from(data.audioData, 'base64');
   if (audio.length < 44 || !(audio.toString('ascii', 0, 3) === 'ID3' || (audio[0] === 0xff && (audio[1] & 0xe0) === 0xe0))) throw new NationalLanguageError('La voix reçue est invalide.');

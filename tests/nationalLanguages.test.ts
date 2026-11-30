@@ -106,3 +106,16 @@ test('HF national translation uses the active private endpoint instead of the re
 test('a rejected translation is described as a translation issue, not an unavailable voice',async()=>{
  await assert.rejects(translateTutorReply('Le soumissionnaire prépare son offre.','ln',{env,fetcher:async()=>Response.json({error:'Translation requires review'},{status:422})}), /traduction n’a pas pu être vérifiée/);
 });
+
+test('all national answers omit the generated ARMP footer while retaining accents and the French source',async()=>{
+ for(const language of ['ln','sw','kg','lua'] as const){
+  const result=await translateTutorReply('Texte français.','ln',{env,fetcher:async()=>Response.json({language:'ln',text:'Mbɔ́tɛ. ARMP et DAO.\n\nRepères ARMP : marché public ; DAO.'})});
+  assert.equal(result,'Mbɔ́tɛ. ARMP et DAO.');
+  const translated=await translateTutorReply('Source française.',language,{env,fetcher:async()=>Response.json({language,text:'Réponse ɛ́.\n\nRepères ARMP : marché public.'})});
+  assert.equal(translated,'Réponse ɛ́.');
+ }
+ const french='Source française.\n\nRepères ARMP : marché public.';
+ assert.equal(await translateTutorReply('Mbote.','fr',{env,sourceLanguage:'ln',fetcher:async()=>Response.json({language:'fr',text:french})}),french);
+ assert.equal(normalizeNationalSpeech('Mbɔ́tɛ.\n\nRepères ARMP : marché public.'),'Mbɔ́tɛ.');
+ assert.equal(normalizeNationalSpeech('La phrase mentionne Repères ARMP : dans son texte.'),'La phrase mentionne Repères ARMP : dans son texte.');
+});
