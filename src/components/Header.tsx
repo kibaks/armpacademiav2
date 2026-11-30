@@ -298,7 +298,7 @@ export const Header: React.FC<HeaderProps> = ({
 
                       {/* Autres items — seulement en mode connecté */}
                       <div className="p-2 space-y-1">
-                        <p className="px-3 pt-1 text-[10px] font-black uppercase tracking-wide text-slate-400">Espace connecté</p>
+                        <p className="px-3 pt-1 text-[10px] font-black uppercase tracking-wide text-slate-500">Espace connecté</p>
                         <button onClick={() => { setActiveTab('accueil'); setIsProfileMenuOpen(false); }} className="w-full text-left px-3 py-3 rounded-xl text-sm font-bold text-slate-800 dark:text-slate-100 hover:bg-blue-50 dark:hover:bg-blue-950 flex items-center gap-3"><Home size={18} /> Revenir au portail</button>
                         {initiationRequired && <button onClick={() => { onOpenInitiation?.(); setIsProfileMenuOpen(false); }} className="w-full text-left px-3 py-3 rounded-xl text-sm font-bold text-blue-800 dark:text-blue-200 hover:bg-blue-50 dark:hover:bg-blue-950 flex items-center gap-3"><GraduationCap size={18} /> Mon parcours d’initiation</button>}
 
@@ -307,7 +307,7 @@ export const Header: React.FC<HeaderProps> = ({
                             <div className="w-7 h-7 rounded-lg bg-purple-100 dark:bg-purple-950 flex items-center justify-center text-purple-700 dark:text-purple-300"><User className="w-4 h-4" /></div>
                             <div><span className="block font-bold">Mon Profil & Habilitations</span><span className="text-[10px] text-slate-500 font-normal">Certificats et suivi</span></div>
                           </div>
-                          <ChevronRight className="w-4 h-4 text-slate-400" />
+                          <ChevronRight className="w-4 h-4 text-slate-500" />
                         </button>
                         {/* Niveau d'évolution — ProgressBar + Graphique du cours lu + Dernière lecture & Récentes lectures */}
                         <div className="mx-1 my-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 space-y-2.5">
@@ -339,7 +339,7 @@ export const Header: React.FC<HeaderProps> = ({
                                 <span className="text-[9px] font-black uppercase tracking-wider text-blue-700 dark:text-blue-400 flex items-center gap-1">
                                   <BookOpen className="w-3 h-3" /> Dernière lecture
                                 </span>
-                                <span className="text-[9px] font-mono font-bold text-slate-400 flex items-center gap-1">
+                                <span className="text-[11px] font-mono font-bold text-slate-500 flex items-center gap-1">
                                   <Clock className="w-2.5 h-2.5" /> {learningStats.lastCourseReadAtLabel}
                                 </span>
                               </div>
@@ -354,7 +354,7 @@ export const Header: React.FC<HeaderProps> = ({
                               {/* Mini Graphique des chapitres du cours lu */}
                               {lastCourseChapterGraph.length > 0 && (
                                 <div className="pt-1 space-y-1">
-                                  <div className="flex items-center justify-between text-[9px] font-bold text-slate-500">
+                                  <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
                                     <span>Graphique du cours lu (chapitres)</span>
                                     <span className="text-blue-600 dark:text-blue-400 font-mono">{lastCourseProgress}%</span>
                                   </div>
@@ -401,7 +401,7 @@ export const Header: React.FC<HeaderProps> = ({
                           {/* Récentes lectures */}
                           {recentReadEntries.length > 1 && (
                             <div className="space-y-1 pt-0.5">
-                              <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block px-0.5">
+                              <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 block px-0.5">
                                 Récentes lectures ({recentReadEntries.length})
                               </span>
                               <div className="space-y-1 max-h-28 overflow-y-auto pr-0.5">
@@ -458,7 +458,7 @@ export const Header: React.FC<HeaderProps> = ({
                             <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950 flex items-center justify-center text-emerald-700 dark:text-emerald-300"><FileText className="w-4 h-4" /></div>
                             <div><span className="block font-bold">Bibliothèque</span><span className="text-[10px] text-slate-500 font-normal">Loi 10/010, décrets, DAO</span></div>
                           </div>
-                          <ChevronRight className="w-4 h-4 text-slate-400" />
+                          <ChevronRight className="w-4 h-4 text-slate-500" />
                         </button>
                         {currentProfile.role !== 'particulier' && (
                           <button onClick={() => { setActiveTab('dashboard'); setIsProfileMenuOpen(false); }} className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-amber-950/50 flex items-center justify-between transition">
@@ -466,7 +466,7 @@ export const Header: React.FC<HeaderProps> = ({
                               <div className="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-950 flex items-center justify-center text-amber-700 dark:text-amber-300"><BarChart3 className="w-4 h-4" /></div>
                               <div><span className="block font-bold">Observatoire</span><span className="text-[10px] text-slate-500 font-normal">Tableaux de bord DFAT</span></div>
                             </div>
-                            <ChevronRight className="w-4 h-4 text-slate-400" />
+                            <ChevronRight className="w-4 h-4 text-slate-500" />
                           </button>
                         )}
                         {(currentProfile.role === 'dfat_admin' || currentProfile.role === 'super_admin') && (
@@ -475,7 +475,7 @@ export const Header: React.FC<HeaderProps> = ({
                               <div className="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-950 flex items-center justify-center text-blue-700 dark:text-blue-300"><ShieldCheck className="w-4 h-4" /></div>
                               <div><span className="block font-bold">Espace Administrateur</span><span className="text-[10px] text-slate-500 font-normal">Formateurs, tests de niveau & dashboard</span></div>
                             </div>
-                            <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-blue-700 text-white">Admin</span>
+                            <span className="text-[11px] font-black px-1.5 py-0.5 rounded bg-blue-700 text-white">Admin</span>
                           </button>
                         )}
                         {onOpenTuteur && (
@@ -493,7 +493,7 @@ export const Header: React.FC<HeaderProps> = ({
                               <div className="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-950 flex items-center justify-center text-[#114488] dark:text-blue-300"><Sparkles className="w-4 h-4" /></div>
                               <div><span className="block font-bold">Test de Positionnement</span><span className="text-[10px] text-slate-500 font-normal">Évaluer mon niveau</span></div>
                             </div>
-                            <ChevronRight className="w-4 h-4 text-slate-400" />
+                            <ChevronRight className="w-4 h-4 text-slate-500" />
                           </button>
                         )}
                       </div>
@@ -568,9 +568,9 @@ export const Header: React.FC<HeaderProps> = ({
 
           {isAuthenticated && (
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1">
-              <p className="px-3 py-1 text-[10px] font-black uppercase tracking-wide text-slate-400">Espace connecté</p>
+              <p className="px-3 py-1 text-[10px] font-black uppercase tracking-wide text-slate-500">Espace connecté</p>
               <button onClick={() => { setActiveTab('profil'); setIsMobileMenuOpen(false); if(onNavigateProfileTab) onNavigateProfileTab('suivi'); }} className={`w-full p-2.5 rounded-xl text-xs font-bold flex items-center justify-between ${activeTab === 'profil' ? 'bg-purple-50 text-purple-700 dark:bg-purple-950 dark:text-purple-300' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50'}`}>
-                <div className="flex items-center space-x-2"><User className="w-4 h-4 text-purple-600" /><span>Mon Profil & Suivi</span></div><ChevronRight className="w-4 h-4 text-slate-400" />
+                <div className="flex items-center space-x-2"><User className="w-4 h-4 text-purple-600" /><span>Mon Profil & Suivi</span></div><ChevronRight className="w-4 h-4 text-slate-500" />
               </button>
               <div className="grid grid-cols-4 gap-1.5 pt-1">
                 {[

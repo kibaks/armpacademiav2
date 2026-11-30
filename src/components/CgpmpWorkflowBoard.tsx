@@ -410,7 +410,7 @@ export const CgpmpWorkflowBoard: React.FC<CgpmpWorkflowBoardProps> = ({
                           <span className="font-mono text-xs font-bold text-blue-700 dark:text-blue-400">
                             {req.id}
                           </span>
-                          <span className="text-xs text-slate-400">•</span>
+                          <span className="text-xs text-slate-500">•</span>
                           <span className="text-xs text-slate-500">{req.createdAt}</span>
                         </div>
                         <h4 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white mt-0.5">

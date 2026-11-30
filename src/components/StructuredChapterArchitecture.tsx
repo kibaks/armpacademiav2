@@ -892,7 +892,7 @@ export const StructuredChapterArchitecture: React.FC<StructuredChapterArchitectu
               {lesson?.title || course.title} — Parcours méthodologique en 5 étapes
             </h3>
           </div>
-          <span className="text-[11px] text-slate-400 font-medium">
+          <span className="text-[11px] text-slate-500 font-medium">
             Cliquez sur une étape pour synchroniser le tableau blanc et explorer ses outils
           </span>
         </div>
@@ -921,7 +921,7 @@ export const StructuredChapterArchitecture: React.FC<StructuredChapterArchitectu
                 </div>
                 <div>
                   <div className="text-xs font-black text-white leading-snug">{p.shortTitle}</div>
-                  <div className="text-[10px] text-slate-400 mt-0.5 truncate">{p.subtitle}</div>
+                  <div className="text-[10px] text-slate-500 mt-0.5 truncate">{p.subtitle}</div>
                 </div>
               </button>
             );
@@ -1260,7 +1260,7 @@ export const StructuredChapterArchitecture: React.FC<StructuredChapterArchitectu
                           {liv.typeLabel}
                         </span>
                         <h4 className="text-xs sm:text-sm font-black text-white">{liv.title}</h4>
-                        <p className="text-[11px] text-slate-400 leading-relaxed">{liv.description}</p>
+                        <p className="text-[11px] text-slate-500 leading-relaxed">{liv.description}</p>
                       </div>
                       <button
                         type="button"
@@ -1456,7 +1456,7 @@ export const StructuredChapterArchitecture: React.FC<StructuredChapterArchitectu
 
                 {/* Bouton de validation finale du chapitre */}
                 <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-500">
                     {isChapterCompleted
                       ? '✓ Chapitre déjà validé dans votre parcours'
                       : 'Validez cette étape pour débloquer la suite du module'}

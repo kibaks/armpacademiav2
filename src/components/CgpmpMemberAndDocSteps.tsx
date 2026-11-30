@@ -280,7 +280,7 @@ export const CgpmpMembersRosterStep: React.FC<CgpmpMembersStepProps> = ({
               Nom du Membre *
             </label>
             <div className="relative">
-              <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+              <User className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
               <input
                 type="text"
                 aria-label="Nom du membre" maxLength={70} value={nom}
@@ -338,7 +338,7 @@ export const CgpmpMembersRosterStep: React.FC<CgpmpMembersStepProps> = ({
               Adresse Email du Membre (envoi des coordonnées) *
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+              <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
               <input
                 type="email"
                 aria-label="Email du membre" maxLength={120} value={email}
@@ -354,7 +354,7 @@ export const CgpmpMembersRosterStep: React.FC<CgpmpMembersStepProps> = ({
               Qualité / Fonction au sein de la CGPMP
             </label>
             <div className="relative">
-              <Briefcase className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
+              <Briefcase className="w-4 h-4 text-slate-500 absolute left-3 top-3 pointer-events-none" />
               <select
                 aria-label="Fonction du membre" value={functionInCell}
                 onChange={(e) => setFunctionInCell(e.target.value)}

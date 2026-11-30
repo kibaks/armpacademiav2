@@ -1790,7 +1790,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                               Adresse email
                             </label>
                             <div className="relative">
-                              <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                              <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
                               <input
                                 id="academia-reset-email"
                                 autoComplete="email"
@@ -1904,7 +1904,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                             Adresse email
                           </label>
                           <div className="relative">
-                            <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                            <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
                             <input
                               id="academia-login-email"
                               autoComplete="username"
@@ -1938,7 +1938,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                             </button>
                           </div>
                           <div className="relative">
-                            <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                            <KeyRound className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
                             <input
                               id="academia-login-password"
                               autoComplete="current-password"
@@ -2020,12 +2020,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           <div className="mt-2.5 p-3.5 rounded-2xl bg-slate-900 text-white border border-slate-800 space-y-3 shadow-lg animate-in fade-in duration-200">
                             <div className="flex items-center justify-between pb-1.5 border-b border-white/10 text-xs">
                               <span className="font-bold text-amber-300">Accès direct en 1-clic :</span>
-                              <span className="text-[10px] text-slate-400">Cliquez pour tester immédiatement</span>
+                              <span className="text-[10px] text-slate-500">Cliquez pour tester immédiatement</span>
                             </div>
 
                             {/* 1. Autorité Contractante */}
                             <div className="space-y-1">
-                              <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                              <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider">
                                 🏛️ Autorité Contractante
                               </span>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -2039,7 +2039,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                     <div className="min-w-0 pr-1">
                                       <div className="text-xs font-bold text-white truncate">{spec.title}</div>
                                       <div className="text-[10px] text-slate-300 truncate">{spec.demoName}</div>
-                                      <div className="text-[9px] text-sky-300 font-mono truncate">{spec.demoEmail}</div>
+                                      <div className="text-[11px] text-sky-300 font-mono truncate">{spec.demoEmail}</div>
                                     </div>
                                     <ArrowRight className="w-3.5 h-3.5 text-amber-400 shrink-0 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition" />
                                   </button>
@@ -2049,7 +2049,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                             {/* 2. Opérateurs Économiques */}
                             <div className="space-y-1 pt-1">
-                              <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                              <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider">
                                 🏢 Opérateurs Économiques
                               </span>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -2063,7 +2063,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                     <div className="min-w-0 pr-1">
                                       <div className="text-xs font-bold text-white truncate">{spec.title}</div>
                                       <div className="text-[10px] text-slate-300 truncate">{spec.demoName}</div>
-                                      <div className="text-[9px] text-teal-300 font-mono truncate">{spec.demoEmail}</div>
+                                      <div className="text-[11px] text-teal-300 font-mono truncate">{spec.demoEmail}</div>
                                     </div>
                                     <ArrowRight className="w-3.5 h-3.5 text-teal-400 shrink-0 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition" />
                                   </button>
@@ -2073,7 +2073,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                             {/* 3 & 4. Sociétés Civiles & Indépendant */}
                             <div className="space-y-1 pt-1">
-                              <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                              <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider">
                                 ⚖️ Sociétés Civiles & 👤 Indépendant
                               </span>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -2087,7 +2087,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                     <div className="min-w-0 pr-1">
                                       <div className="text-xs font-bold text-white truncate">{spec.title}</div>
                                       <div className="text-[10px] text-slate-300 truncate">{spec.demoName}</div>
-                                      <div className="text-[9px] text-emerald-300 font-mono truncate">{spec.demoEmail}</div>
+                                      <div className="text-[11px] text-emerald-300 font-mono truncate">{spec.demoEmail}</div>
                                     </div>
                                     <ArrowRight className="w-3.5 h-3.5 text-emerald-400 shrink-0 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition" />
                                   </button>
@@ -2097,7 +2097,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                             {/* 5. Administration & Supervision */}
                             <div className="space-y-1 pt-1">
-                              <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                              <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider">
                                 🔰 Administration & Supervision
                               </span>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -2111,7 +2111,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                     <div className="min-w-0 pr-1">
                                       <div className="text-xs font-bold text-white truncate">{spec.title}</div>
                                       <div className="text-[10px] text-slate-300 truncate">{spec.demoName}</div>
-                                      <div className="text-[9px] text-sky-300 font-mono truncate">{spec.demoEmail}</div>
+                                      <div className="text-[11px] text-sky-300 font-mono truncate">{spec.demoEmail}</div>
                                     </div>
                                     <ArrowRight className="w-3.5 h-3.5 text-sky-300 shrink-0 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition" />
                                   </button>
@@ -2305,7 +2305,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                               {activeRoleConfig.institutionLabel}
                             </label>
                             <div className="relative">
-                              <Building2 className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                              <Building2 className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
                               <input
                                 type="text"
                                 required
@@ -2356,7 +2356,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                 {activeRoleConfig.roleTitleLabel}
                               </label>
                               <div className="relative">
-                                <Briefcase className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                                <Briefcase className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
                                 <input
                                   type="text"
                                   readOnly={isCgpmp}
@@ -2520,7 +2520,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                 Province de rattachement (RDC) *
                               </label>
                               <div className="relative">
-                                <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
+                                <MapPin className="w-4 h-4 text-slate-500 absolute left-3 top-3 pointer-events-none" />
                                 <select
                                   aria-label="Province" value={provinceInput}
                                   onChange={(e) => setProvinceInput(e.target.value)}
@@ -2549,7 +2549,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                 </span>
                               </div>
                               <div className="relative">
-                                <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                                <Phone className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
                                 <MaskedPhoneInput aria-label="Téléphone RDC" value={phoneInput} onValueChange={setPhoneInput} required autoComplete="tel" inputMode="tel" placeholder="+243 81 234 5678" className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-xs text-slate-900 dark:text-white" />
 
                               </div>
@@ -2575,7 +2575,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                 {activeRoleConfig.matriculeLabel}
                               </label>
                               <div className="relative">
-                                <Hash className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                                <Hash className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
                                 <input
                                   type="text"
                                   required
@@ -2593,7 +2593,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                 {activeRoleConfig.secondaryIdLabel}
                               </label>
                               <div className="relative">
-                                <FileText className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                                <FileText className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
                                 <input
                                   type="text"
                                   required

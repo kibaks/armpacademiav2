@@ -901,7 +901,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
               <ArmpLogo size="sm" isDarkMode={true} />
               <div className="text-left leading-tight">
                 <span className="text-[10px] font-black text-amber-400 block tracking-wider">ACADEMIA ITECH</span>
-                <span className="text-[8px] text-slate-300">DFAT • RDC</span>
+                <span className="text-[11px] text-slate-300">DFAT • RDC</span>
               </div>
             </div>
           </div>
@@ -934,7 +934,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                     <span className="px-3 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
                       Formateur Homologué DFAT
                     </span>
-                    <span className="text-slate-400 font-semibold">•</span>
+                    <span className="text-slate-500 font-semibold">•</span>
                     <span className="font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
                       <Building2 className="w-3.5 h-3.5 text-blue-600" />
                       {currentProfile.institution}
@@ -1089,7 +1089,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className={`p-5 rounded-3xl border ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'} shadow-sm space-y-1`}>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Modules Enregistrés</span>
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Modules Enregistrés</span>
                   <div className="p-2 rounded-xl bg-blue-100 dark:bg-blue-950 text-blue-600">
                     <BookOpen className="w-4 h-4" />
                   </div>
@@ -1102,7 +1102,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
 
               <div className={`p-5 rounded-3xl border ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'} shadow-sm space-y-1`}>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Apprenants Suivis</span>
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Apprenants Suivis</span>
                   <div className="p-2 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-600">
                     <Users className="w-4 h-4" />
                   </div>
@@ -1115,7 +1115,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
 
               <div className={`p-5 rounded-3xl border ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'} shadow-sm space-y-1`}>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Taux de Réussite</span>
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Taux de Réussite</span>
                   <div className="p-2 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600">
                     <Award className="w-4 h-4" />
                   </div>
@@ -1128,7 +1128,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
 
               <div className={`p-5 rounded-3xl border ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'} shadow-sm space-y-1`}>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Vidéos Masterclass</span>
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Vidéos Masterclass</span>
                   <div className="p-2 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-600">
                     <Video className="w-4 h-4" />
                   </div>
@@ -1651,7 +1651,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                     <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
                       Contenu pédagogique existant du formateur (support, notes, articles, cas pratiques) *
                     </label>
-                    <span className="text-[10px] font-mono text-slate-400">
+                    <span className="text-[10px] font-mono text-slate-500">
                       {aiSourceText.length} caractères
                     </span>
                   </div>
@@ -2113,7 +2113,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                           }`}
                         >
                           <img src={item.img} alt={item.title} className="w-full h-full object-cover" />
-                          <span className="absolute bottom-1 left-1 text-[9px] font-bold text-white bg-black/60 px-1.5 py-0.5 rounded">
+                          <span className="absolute bottom-1 left-1 text-[11px] font-bold text-white bg-black/60 px-1.5 py-0.5 rounded">
                             {item.title}
                           </span>
                         </div>
@@ -2168,7 +2168,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                     <span className="px-2 py-0.5 rounded-lg bg-[#0866FF] text-white text-[11px] font-mono font-bold">{newCourseCode}</span>
                     <div className="min-w-0">
                       <div className="text-xs font-bold truncate max-w-md">{newCourseTitle || 'Nouvelle formation — en création'}</div>
-                      <div className="text-[10px] text-slate-400 font-mono">{newCourseLegalRef} • Étape 2/4 • Leçon {activeLessonEditIndex+1}/{lessonsList.length}</div>
+                      <div className="text-[10px] text-slate-500 font-mono">{newCourseLegalRef} • Étape 2/4 • Leçon {activeLessonEditIndex+1}/{lessonsList.length}</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -2185,7 +2185,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                   {!isZenModeTrainer && (
                     <aside className="w-72 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 overflow-hidden">
                       <div className="p-3 border-b border-slate-800 flex items-center justify-between">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Programme</span>
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Programme</span>
                         <button onClick={handleAddNewLesson} className="p-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700"><Plus className="w-3.5 h-3.5"/></button>
                       </div>
                       <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
@@ -2204,7 +2204,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                         })}
                       </div>
                       <div className="p-3 border-t border-slate-800">
-                        <div className="text-[11px] text-slate-400 mb-2">{lessonsList.length} chapitres • {quizList.length} questions</div>
+                        <div className="text-[11px] text-slate-500 mb-2">{lessonsList.length} chapitres • {quizList.length} questions</div>
                         <button onClick={()=>setAuthoringStep(3)} className="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center gap-1"><span>Continuer → QCM</span><ChevronRight className="w-3.5 h-3.5"/></button>
                       </div>
                     </aside>
@@ -2253,7 +2253,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                         {lessonsList.length > 1 && (
                           <button
                             onClick={() => setLessonsList(lessonsList.filter((_, i) => i !== idx))}
-                            className="p-1.5 text-slate-400 hover:text-rose-500 transition"
+                            className="p-1.5 text-slate-500 hover:text-rose-500 transition"
                             title="Supprimer cette leçon"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -2460,7 +2460,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                         )}
 
                         {lesson.format === 'texte' && (
-                          <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-500">
+                          <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-400">
                             ✍️ Leçon texte — utilise le champ <b>Contenu pédagogique</b> ci-dessus. Idéal pour articles, définitions, études de cas.
                           </div>
                         )}
@@ -2531,7 +2531,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                         {quizList.length > 1 && (
                           <button
                             onClick={() => setQuizList(quizList.filter((_, i) => i !== qIdx))}
-                            className="p-1 text-slate-400 hover:text-rose-500 transition"
+                            className="p-1 text-slate-500 hover:text-rose-500 transition"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -2661,15 +2661,15 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
 
                   <div className="grid grid-cols-3 gap-3 text-center text-xs">
                     <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800">
-                      <span className="text-slate-400 block text-[10px]">Chapitres</span>
+                      <span className="text-slate-500 block text-[10px]">Chapitres</span>
                       <span className="font-bold text-slate-900 dark:text-white">{lessonsList.length} leçons</span>
                     </div>
                     <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800">
-                      <span className="text-slate-400 block text-[10px]">Questions QCM</span>
+                      <span className="text-slate-500 block text-[10px]">Questions QCM</span>
                       <span className="font-bold text-slate-900 dark:text-white">{quizList.length} questions</span>
                     </div>
                     <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800">
-                      <span className="text-slate-400 block text-[10px]">Seuil Certificat</span>
+                      <span className="text-slate-500 block text-[10px]">Seuil Certificat</span>
                       <span className="font-bold text-emerald-600">70% requis</span>
                     </div>
                   </div>
@@ -2782,7 +2782,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                     <ArmpLogo size="sm" isDarkMode={true} />
                     <div className="text-left leading-tight">
                       <span className="text-[10px] font-black text-amber-400 block tracking-wider">ACADEMIA ITECH</span>
-                      <span className="text-[8px] text-slate-300">DFAT • RDC</span>
+                      <span className="text-[11px] text-slate-300">DFAT • RDC</span>
                     </div>
                   </div>
 
@@ -2887,7 +2887,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                 {/* Recorded Takes Library */}
                 <div className={`p-5 rounded-3xl border ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'} shadow-sm space-y-3`}>
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center space-x-2">
+                    <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center space-x-2">
                       <Video className="w-4 h-4 text-blue-600" />
                       <span>Médiathèque des Prises Masterclass ({recordedVideos.length})</span>
                     </h3>
@@ -3006,7 +3006,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
 
                   {/* Prompter Text Editor Area */}
                   <div>
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1">
                       Modifier le texte du prompteur :
                     </label>
                     <textarea
@@ -3123,7 +3123,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                     <span className="font-mono font-bold text-blue-600 bg-blue-50 dark:bg-blue-950 px-2 py-0.5 rounded">
                       {item.code} • {item.theme}
                     </span>
-                    <span className="text-slate-400 font-mono text-[11px]">{item.article}</span>
+                    <span className="text-slate-500 font-mono text-[11px]">{item.article}</span>
                   </div>
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                     {item.q}
@@ -3213,7 +3213,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
               {/* 1. Sélecteur de Cours du Formateur (Pills horizontaux - Uniquement les modules enregistrés) */}
               <div className={`p-4 rounded-3xl border ${isDarkMode ? 'bg-slate-900/90 border-slate-800' : 'bg-white border-slate-200'} shadow-sm space-y-3`}>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                     <BookOpen className="w-3.5 h-3.5 text-blue-500" />
                     <span>Filtrer par Formation ({trainerCourses.length} modules enregistrés)</span>
                   </span>
@@ -3315,7 +3315,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                 {/* KPI Metrics pour ce cours */}
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                   <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Inscrits au cours</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Inscrits au cours</span>
                     <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-mono">{totalInCourse}</span>
                     <span className="text-[10px] text-slate-500 block">Cadres & PME</span>
                   </div>
@@ -3349,7 +3349,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
               {/* 3. Barre de Recherche et Filtres Avancés */}
               <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
+                  <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-500" />
                   <input
                     type="text"
                     value={learnerSearchQuery}
@@ -3360,7 +3360,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                   {learnerSearchQuery && (
                     <button
                       onClick={() => setLearnerSearchQuery('')}
-                      className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 text-xs"
+                      className="absolute right-3.5 top-3 text-slate-500 hover:text-slate-600 text-xs"
                     >
                       ✕
                     </button>
@@ -3447,7 +3447,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                               <p className="text-xs text-slate-500 truncate">
                                 {item.profile.roleTitle}
                               </p>
-                              <div className="flex items-center space-x-2 text-[11px] text-slate-400 mt-0.5">
+                              <div className="flex items-center space-x-2 text-[11px] text-slate-500 mt-0.5">
                                 <span className="truncate max-w-[180px] font-medium">{item.profile.institution}</span>
                                 {item.profile.matricule && (
                                   <span className="font-mono text-[10px] bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded font-semibold text-slate-600 dark:text-slate-400">
@@ -3484,7 +3484,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                               />
                             </div>
 
-                            <div className="flex items-center justify-between text-[11px] text-slate-400">
+                            <div className="flex items-center justify-between text-[11px] text-slate-500">
                               <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
                                 QCM : {item.quizScore}%
                               </span>
@@ -3504,7 +3504,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                               }`}>
                                 {item.isCertified ? '✓ Homologué DFAT' : item.progressPct >= 40 ? '⏳ En cours' : '⚠️ À relancer'}
                               </span>
-                              <span className="text-[10px] text-slate-400 block mt-1">
+                              <span className="text-[10px] text-slate-500 block mt-1">
                                 {item.lastActive}
                               </span>
                             </div>
@@ -3589,17 +3589,17 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                       {/* KPIs Apprenant */}
                       <div className="grid grid-cols-3 gap-3">
                         <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase block">Progression</span>
+                          <span className="text-[10px] font-bold text-slate-500 uppercase block">Progression</span>
                           <span className="text-xl font-black text-blue-600 font-mono">{selectedLearnerForModal.progressPct}%</span>
                           <span className="text-[10px] text-slate-500 block">{selectedLearnerForModal.completedLessonsCount} / {selectedLearnerForModal.course.lessons.length} chapitres</span>
                         </div>
                         <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase block">Score Évaluation</span>
+                          <span className="text-[10px] font-bold text-slate-500 uppercase block">Score Évaluation</span>
                           <span className="text-xl font-black text-emerald-600 font-mono">{selectedLearnerForModal.quizScore}%</span>
                           <span className="text-[10px] text-slate-500 block">Mention {selectedLearnerForModal.quizScore >= 90 ? 'Très Bien' : selectedLearnerForModal.quizScore >= 80 ? 'Bien' : 'Assez Bien'}</span>
                         </div>
                         <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase block">Temps d'Étude</span>
+                          <span className="text-[10px] font-bold text-slate-500 uppercase block">Temps d'Étude</span>
                           <span className="text-xl font-black text-purple-600 font-mono">{selectedLearnerForModal.studyTime}</span>
                           <span className="text-[10px] text-slate-500 block">Assiduité vérifiée</span>
                         </div>
@@ -3607,7 +3607,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
 
                       {/* Trajectoire par Chapitre / Leçon */}
                       <div className="space-y-3">
-                        <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                           <BookOpen className="w-3.5 h-3.5 text-blue-500" />
                           <span>Parcours d'Apprentissage Détaillé ({selectedLearnerForModal.course.lessons.length} Leçons)</span>
                         </h4>
@@ -3634,7 +3634,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                                     <h5 className="font-bold text-slate-900 dark:text-white truncate">
                                       {lesson.title}
                                     </h5>
-                                    <p className="text-[10px] text-slate-400 truncate font-mono">
+                                    <p className="text-[10px] text-slate-500 truncate font-mono">
                                       {lesson.keyArticles?.join(', ') || 'Loi 10/010'} • {lesson.duration}
                                     </p>
                                   </div>
@@ -3657,7 +3657,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
 
                       {/* Compétences Loi 10/010 Acquises */}
                       <div className="space-y-3">
-                        <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                           <Award className="w-3.5 h-3.5 text-amber-500" />
                           <span>Maîtrise des Compétences Métiers de la Commande Publique</span>
                         </h4>
@@ -3684,12 +3684,12 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
 
                       {/* Observations et Notes Pédagogiques du Formateur */}
                       <div className="space-y-2">
-                        <label className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                        <label className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center justify-between">
                           <span className="flex items-center gap-1.5">
                             <Edit3 className="w-3.5 h-3.5 text-blue-500" />
                             <span>Carnet de Suivi & Observations du Formateur</span>
                           </span>
-                          <span className="text-[10px] text-slate-400 font-normal">Persisté dans le dossier officiel</span>
+                          <span className="text-[10px] text-slate-500 font-normal">Persisté dans le dossier officiel</span>
                         </label>
 
                         <textarea

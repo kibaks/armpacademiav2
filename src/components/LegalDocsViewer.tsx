@@ -131,7 +131,7 @@ export const LegalDocsViewer: React.FC<LegalDocsViewerProps> = ({
             <Layers className="w-4 h-4 text-blue-600" />
             <span>Hiérarchie des Normes & Ordre Juridique des Marchés Publics</span>
           </h4>
-          <span className="text-[11px] text-slate-400">Application stricte RDC</span>
+          <span className="text-[11px] text-slate-500">Application stricte RDC</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
@@ -165,7 +165,7 @@ export const LegalDocsViewer: React.FC<LegalDocsViewerProps> = ({
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
           <div className="relative w-full sm:w-96">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
@@ -223,7 +223,7 @@ export const LegalDocsViewer: React.FC<LegalDocsViewerProps> = ({
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-300">
                         {doc.type}
                       </span>
-                      <span className="text-xs font-semibold text-slate-400">
+                      <span className="text-xs font-semibold text-slate-500">
                         Réf : {doc.reference}
                       </span>
                     </div>
@@ -250,10 +250,10 @@ export const LegalDocsViewer: React.FC<LegalDocsViewerProps> = ({
                 </div>
 
                 <div className="flex items-center space-x-2 flex-shrink-0 pt-1">
-                  <span className="text-xs text-slate-400 hidden sm:inline">
+                  <span className="text-xs text-slate-500 hidden sm:inline">
                     {doc.articlesCount ? `${doc.articlesCount} passages disponibles pour le tuteur` : 'Document officiel intégral'}
                   </span>
-                  <div className="p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500">
+                  <div className="p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400">
                     {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   </div>
                 </div>
@@ -301,7 +301,7 @@ export const LegalDocsViewer: React.FC<LegalDocsViewerProps> = ({
                     ))}
 
                     {(!doc.articles || doc.articles.length === 0) && (
-                      <div className="text-center py-6 text-xs text-slate-400">
+                      <div className="text-center py-6 text-xs text-slate-500">
                         Document officiel téléchargeable in extenso au format réglementaire ARMP RDC.
                       </div>
                     )}

@@ -141,7 +141,7 @@ export const CgpmpAdminValidationPanel: React.FC<CgpmpAdminValidationPanelProps>
           })}
 
           {filtered.length === 0 && (
-            <div className="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">
+            <div className="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400">
               Aucun dossier de création de compte CGPMP pour ce filtre.
             </div>
           )}

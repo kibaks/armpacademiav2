@@ -281,7 +281,7 @@ export const AuthPortalLeftColumn: React.FC<AuthPortalLeftColumnProps> = ({
                           <div className="text-[10px] text-sky-300 font-mono truncate">
                             ✉️ {mail.loginEmail}
                           </div>
-                          <div className="text-[9px] text-slate-300 truncate">
+                          <div className="text-[11px] text-slate-300 truncate">
                             {mail.recipientRoleInCell} · Pass: <strong>{mail.tempPassword}</strong>
                           </div>
                         </div>
@@ -305,7 +305,7 @@ export const AuthPortalLeftColumn: React.FC<AuthPortalLeftColumnProps> = ({
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-bold">1-Clic</span>
-                <ChevronDown className="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" />
+                <ChevronDown className="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180" />
               </div>
             </summary>
 
@@ -313,7 +313,7 @@ export const AuthPortalLeftColumn: React.FC<AuthPortalLeftColumnProps> = ({
 
             {/* 1. Autorité Contractante */}
             <div className="space-y-1.5">
-              <span className="text-[10px] font-black uppercase text-slate-400 tracking-wide">
+              <span className="text-[10px] font-black uppercase text-slate-500 tracking-wide">
                 🏛️ Autorité Contractante
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -323,7 +323,7 @@ export const AuthPortalLeftColumn: React.FC<AuthPortalLeftColumnProps> = ({
                   className="p-2.5 rounded-xl border border-white/15 bg-white/5 hover:border-amber-400 text-left transition text-xs font-bold text-white cursor-pointer"
                 >
                   <div className="truncate">🏛️ Membre Cellule (CGPMP)</div>
-                  <div className="text-[10px] text-slate-400 font-normal truncate">Secrétaire Permanent / CPM</div>
+                  <div className="text-[10px] text-slate-500 font-normal truncate">Secrétaire Permanent / CPM</div>
                 </button>
                 <button
                   type="button"
@@ -331,14 +331,14 @@ export const AuthPortalLeftColumn: React.FC<AuthPortalLeftColumnProps> = ({
                   className="p-2.5 rounded-xl border border-white/15 bg-white/5 hover:border-amber-400 text-left transition text-xs font-bold text-white cursor-pointer"
                 >
                   <div className="truncate">🏛️ Autre Agent AC</div>
-                  <div className="text-[10px] text-slate-400 font-normal truncate">DAF / Contrôle Interne</div>
+                  <div className="text-[10px] text-slate-500 font-normal truncate">DAF / Contrôle Interne</div>
                 </button>
               </div>
             </div>
 
             {/* 2. Opérateurs Économiques */}
             <div className="space-y-1.5 pt-1">
-              <span className="text-[10px] font-black uppercase text-slate-400 tracking-wide">
+              <span className="text-[10px] font-black uppercase text-slate-500 tracking-wide">
                 🏢 Opérateurs Économiques
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -356,14 +356,14 @@ export const AuthPortalLeftColumn: React.FC<AuthPortalLeftColumnProps> = ({
                   className="p-2.5 rounded-xl border border-white/15 bg-white/5 hover:border-amber-400 text-left transition text-xs font-bold text-white cursor-pointer"
                 >
                   <div className="truncate">🏢 Grandes Entreprises</div>
-                  <div className="text-[10px] text-slate-400 font-normal truncate">Grands Travaux BTP & Industrie</div>
+                  <div className="text-[10px] text-slate-500 font-normal truncate">Grands Travaux BTP & Industrie</div>
                 </button>
               </div>
             </div>
 
             {/* 3 & 4. Sociétés Civiles & Indépendant */}
             <div className="space-y-1.5 pt-1">
-              <span className="text-[10px] font-black uppercase text-slate-400 tracking-wide">
+              <span className="text-[10px] font-black uppercase text-slate-500 tracking-wide">
                 ⚖️ Sociétés Civiles & 👤 Indépendant
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -388,7 +388,7 @@ export const AuthPortalLeftColumn: React.FC<AuthPortalLeftColumnProps> = ({
 
             {/* Régulateurs & Formateurs (secondaire) */}
             <div className="pt-2 border-t border-white/10 flex flex-wrap items-center gap-1.5 text-[10px]">
-              <span className="text-slate-400 font-bold">Régulation :</span>
+              <span className="text-slate-500 font-bold">Régulation :</span>
               <button
                 type="button"
                 onClick={() => onSelectDemo('armp_agent')}
@@ -582,7 +582,7 @@ export const AuthPortalLeftColumn: React.FC<AuthPortalLeftColumnProps> = ({
                 <div className="text-[11px] text-slate-300 truncate pt-0.5">
                   Email : <strong className="text-sky-300 font-mono">{emailInput || 'À renseigner (Étape 2)'}</strong>
                 </div>
-                <div className="text-[11px] text-slate-400 truncate">
+                <div className="text-[11px] text-slate-500 truncate">
                   Autorité Contractante : {institutionInput || 'Non renseignée'}
                 </div>
               </div>
@@ -611,7 +611,7 @@ export const AuthPortalLeftColumn: React.FC<AuthPortalLeftColumnProps> = ({
                   </strong>{' '}
                   ({creationDocDate})
                 </div>
-                <div className="text-[11px] text-slate-400 truncate">
+                <div className="text-[11px] text-slate-500 truncate">
                   Fichier :{' '}
                   <span className="font-mono">
                     {creationDocFileName || 'Aucun document téléversé'}
@@ -632,7 +632,7 @@ export const AuthPortalLeftColumn: React.FC<AuthPortalLeftColumnProps> = ({
                 </div>
 
                 {cgpmpMembers.length === 0 ? (
-                  <p className="text-[11px] text-slate-400 italic">
+                  <p className="text-[11px] text-slate-500 italic">
                     Le Secrétaire Permanent ajoute les noms complets et adresses email des membres à l’Étape 4.
                   </p>
                 ) : (
@@ -650,7 +650,7 @@ export const AuthPortalLeftColumn: React.FC<AuthPortalLeftColumnProps> = ({
                             {m.email}
                           </div>
                         </div>
-                        <span className="text-[10px] text-slate-400 truncate max-w-[130px] shrink-0">
+                        <span className="text-[10px] text-slate-500 truncate max-w-[130px] shrink-0">
                           {m.functionInCell}
                         </span>
                       </div>

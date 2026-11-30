@@ -899,7 +899,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
             </select>
             <select aria-label="Filtrer les comptes par statut" value={acctStatus} onChange={e => { setAcctStatus(e.target.value); setAcctPage(1); }} className="min-h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-slate-700 dark:bg-slate-800"><option value="tous">Tous les statuts</option><option value="actifs">Actifs</option><option value="suspendus">Suspendus</option></select>
             <button disabled={accountsLoading || !filteredAccounts.length} onClick={exportAccounts} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 text-xs font-bold disabled:opacity-50 dark:border-slate-700"><Download className="h-4 w-4" />Exporter CSV</button>
-            <span className="text-[11px] font-bold text-slate-400">
+            <span className="text-[11px] font-bold text-slate-500">
               {filteredAccounts.length} / {accounts.length} comptes
             </span>
           </div>
@@ -910,7 +910,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
               <div className="p-8 text-center space-y-2">
                 <Users className="w-8 h-8 text-slate-300 mx-auto" />
                 <p className="text-sm font-bold text-slate-500">Aucun compte trouvé</p>
-                <p className="text-xs text-slate-400">Créez un compte ou élargissez la recherche.</p>
+                <p className="text-xs text-slate-500">Créez un compte ou élargissez la recherche.</p>
               </div>
             ) : (
               visibleAccounts.map((a) => (
@@ -1016,7 +1016,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
               <div className="p-8 text-center space-y-2">
                 <GraduationCap className="w-8 h-8 text-slate-300 mx-auto" />
                 <p className="text-sm font-bold text-slate-500">Aucun formateur pour le moment</p>
-                <p className="text-xs text-slate-400">Créez le premier compte formateur avec le bouton ci-dessus.</p>
+                <p className="text-xs text-slate-500">Créez le premier compte formateur avec le bouton ci-dessus.</p>
               </div>
             ) : (
               trainers.map((t) => (
@@ -1245,7 +1245,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
                 {draft.questions.map((q, qi) => (
                   <div key={qi} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
                     <div className="flex items-start justify-between space-x-2">
-                      <span className="text-[10px] font-black text-slate-400 pt-1.5">Q{qi + 1}</span>
+                      <span className="text-[10px] font-black text-slate-500 pt-1.5">Q{qi + 1}</span>
                       <input
                         value={q.question}
                         onChange={(e) => updateQuestion(qi, { question: e.target.value })}
@@ -1311,7 +1311,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowTestForm(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                 >
                   Annuler
                 </button>
@@ -1333,7 +1333,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
             <div className="p-8 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-2">
               <Award className="w-8 h-8 text-slate-300 mx-auto" />
               <p className="text-sm font-bold text-slate-500">Aucun test de niveau créé</p>
-              <p className="text-xs text-slate-400">Créez un test Initiation, Approfondi (par module) ou Avancé.</p>
+              <p className="text-xs text-slate-500">Créez un test Initiation, Approfondi (par module) ou Avancé.</p>
             </div>
           ) : (
             <div className="space-y-2.5">
@@ -1397,7 +1397,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
                 <Users className="w-4 h-4 text-blue-500" />
                 <p className="text-xs font-extrabold text-slate-700 dark:text-slate-200">Segmentation des apprenants par niveau</p>
               </div>
-              <span className="text-[10px] font-bold text-slate-400">{learners.length} apprenants segmentés</span>
+              <span className="text-[10px] font-bold text-slate-500">{learners.length} apprenants segmentés</span>
             </div>
             <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {segments.map((seg) => (
@@ -1410,7 +1410,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
                   </div>
                   <div className="space-y-1">
                     {seg.members.length === 0 ? (
-                      <p className="text-[10px] text-slate-400 italic">Aucun apprenant</p>
+                      <p className="text-[10px] text-slate-500 italic">Aucun apprenant</p>
                     ) : (
                       seg.members.slice(0, 6).map((m) => (
                         <p key={m.id} className="text-[11px] text-slate-600 dark:text-slate-300 truncate" title={m.name}>
@@ -1495,7 +1495,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
               <p className="text-xs font-extrabold text-slate-700 dark:text-slate-200">Apprenants par niveau</p>
-              {learners.length === 0 && <p className="text-xs text-slate-400 italic">Aucun apprenant enregistré</p>}
+              {learners.length === 0 && <p className="text-xs text-slate-500 italic">Aucun apprenant enregistré</p>}
               {levelCounts.map((lc) => {
                 const pct = learners.length ? Math.round((lc.count / learners.length) * 100) : 0;
                 return (
@@ -1515,10 +1515,10 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-extrabold text-slate-700 dark:text-slate-200">Derniers passages des tests</p>
-                <span className="text-[10px] font-bold text-slate-400">{passedAttempts} validations réussies</span>
+                <span className="text-[10px] font-bold text-slate-500">{passedAttempts} validations réussies</span>
               </div>
               {doc.attempts.length === 0 ? (
-                <p className="text-xs text-slate-400 italic">Aucun passage enregistré</p>
+                <p className="text-xs text-slate-500 italic">Aucun passage enregistré</p>
               ) : (
                 doc.attempts.slice(0, 6).map((a) => (
                   <div key={a.id} className="flex items-center justify-between gap-2 text-[11px]">
@@ -1685,7 +1685,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
             </table>
           </div>
 
-          <p className="text-[11px] text-slate-400 flex items-start space-x-1.5">
+          <p className="text-[11px] text-slate-500 flex items-start space-x-1.5">
             <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             <span>
               Le super administrateur et l'administration DFAT disposent de toutes les permissions ; un formateur peut publier des modules. Les apprenants n'ont aucun accès backend.
@@ -1748,7 +1748,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
               },
             ].map((k) => (
               <div key={k.label} className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-1">
-                <p className="text-[10px] font-black uppercase tracking-wide text-slate-400">{k.label}</p>
+                <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">{k.label}</p>
                 <p className="text-xl font-black text-slate-900 dark:text-white leading-none">{k.value}</p>
                 <p className="text-[10px] text-slate-500 truncate">{k.sub}</p>
               </div>
@@ -1769,7 +1769,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
             <div className="p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center space-y-2">
               <Users className="w-8 h-8 text-slate-300 mx-auto" />
               <p className="text-sm font-bold text-slate-500">Aucun apprenant enregistré</p>
-              <p className="text-xs text-slate-400">Les apprenants apparaîtront ici dès leur inscription.</p>
+              <p className="text-xs text-slate-500">Les apprenants apparaîtront ici dès leur inscription.</p>
             </div>
           ) : (
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
@@ -1849,7 +1849,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
                 },
               ].map((k) => (
                 <div key={k.label} className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-1">
-                  <p className="text-[10px] font-black uppercase tracking-wide text-slate-400">{k.label}</p>
+                  <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">{k.label}</p>
                   <p className="text-xl font-black text-slate-900 dark:text-white leading-none">{k.value}</p>
                   <p className="text-[10px] text-slate-500 truncate">{k.sub}</p>
                 </div>
@@ -1860,7 +1860,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
               <div className="p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center space-y-2">
                 <GraduationCap className="w-8 h-8 text-slate-300 mx-auto" />
                 <p className="text-sm font-bold text-slate-500">Aucun formateur enregistré</p>
-                <p className="text-xs text-slate-400">Ajoutez d'abord des formateurs depuis « Gestion des formateurs ».</p>
+                <p className="text-xs text-slate-500">Ajoutez d'abord des formateurs depuis « Gestion des formateurs ».</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -1883,17 +1883,17 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
                     <div className="grid grid-cols-3 gap-2 text-center">
                       <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
                         <p className="text-lg font-black text-slate-900 dark:text-white leading-none">{modules.length}</p>
-                        <p className="text-[9px] font-bold uppercase text-slate-500">Modules</p>
+                        <p className="text-[11px] font-bold uppercase text-slate-500">Modules</p>
                       </div>
                       <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
                         <p className="text-lg font-black text-slate-900 dark:text-white leading-none">{students}</p>
-                        <p className="text-[9px] font-bold uppercase text-slate-500">Apprenants</p>
+                        <p className="text-[11px] font-bold uppercase text-slate-500">Apprenants</p>
                       </div>
                       <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
                         <p className="text-lg font-black text-slate-900 dark:text-white leading-none">
                           {avgRating === null ? '—' : `${avgRating.toFixed(1)} ★`}
                         </p>
-                        <p className="text-[9px] font-bold uppercase text-slate-500">Note moy.</p>
+                        <p className="text-[11px] font-bold uppercase text-slate-500">Note moy.</p>
                       </div>
                     </div>
                     <div className="space-y-1">
@@ -1921,7 +1921,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
                         />
                       </div>
                     </div>
-                    <p className="text-[10px] text-slate-400 truncate">
+                    <p className="text-[10px] text-slate-500 truncate">
                       {chapters} chapitre(s) publié(s)
                       {modules.length > 0 ? ` • ${modules.slice(0, 2).map((m) => m.title).join(' • ')}${modules.length > 2 ? '…' : ''}` : ''}
                     </p>

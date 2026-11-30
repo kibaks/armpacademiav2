@@ -129,7 +129,7 @@ export const CourseAnimaticModal: React.FC<CourseAnimaticModalProps> = ({
         {/* Chapter selector bar */}
         {course.lessons.length > 1 && (
           <div className="px-4 py-2 bg-slate-900/90 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 mr-1 shrink-0">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 mr-1 shrink-0">
               Chapitre :
             </span>
             {course.lessons.map((les, idx) => {
@@ -165,7 +165,7 @@ export const CourseAnimaticModal: React.FC<CourseAnimaticModalProps> = ({
                     {isLocked ? <Lock className="w-2.5 h-2.5 text-amber-400" /> : idx + 1}
                   </span>
                   <span className="max-w-[160px] truncate">{les.title}</span>
-                  {isLocked && <span className="text-[9px] text-amber-400 font-bold">🔒</span>}
+                  {isLocked && <span className="text-[11px] text-amber-400 font-bold">🔒</span>}
                 </button>
               );
             })}

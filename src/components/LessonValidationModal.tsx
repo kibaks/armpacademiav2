@@ -568,7 +568,7 @@ export const LessonValidationModal: React.FC<LessonValidationModalProps> = ({
 
         {/* Modal Bottom Actions */}
         <div className="p-4 sm:p-5 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-slate-400 font-medium">
+          <div className="text-xs text-slate-500 font-medium">
             {!isSubmitted && (
               <span>
                 {answeredCount}/{totalQuestions} questions répondues

@@ -647,7 +647,7 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
               <h2 className="text-base sm:text-lg font-black tracking-tight text-white">
                 AUTORITÉ DE RÉGULATION DES MARCHÉS PUBLICS
               </h2>
-              <span className="text-xs text-slate-400 font-medium">
+              <span className="text-xs text-slate-500 font-medium">
                 Direction de la Formation et des Appuis Techniques (DFAT)
               </span>
             </div>
@@ -666,7 +666,7 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
               <h3 className="text-sm font-extrabold text-white line-clamp-1">
                 {course.title}
               </h3>
-              <p className="text-[11px] text-slate-400 line-clamp-1 font-mono">
+              <p className="text-[11px] text-slate-500 line-clamp-1 font-mono">
                 {course.legalRef} • {course.category}
               </p>
             </div>
@@ -680,7 +680,7 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
                 />
               </div>
 
-              <div className="flex items-center justify-between text-xs text-slate-400">
+              <div className="flex items-center justify-between text-xs text-slate-500">
                 <div className="flex items-center space-x-2">
                   <RefreshCw className="w-3.5 h-3.5 text-blue-400 animate-spin" />
                   <span className="text-[11px] font-medium text-slate-300 animate-pulse truncate max-w-[280px]">
@@ -696,7 +696,7 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
             {/* Fast Skip Button */}
             <button
               onClick={() => setIsPreloading(false)}
-              className="text-xs font-bold text-slate-400 hover:text-white transition underline underline-offset-4"
+              className="text-xs font-bold text-slate-500 hover:text-white transition underline underline-offset-4"
             >
               Accéder immédiatement au cours →
             </button>
@@ -737,7 +737,7 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
                 <h1 className="text-xs sm:text-sm font-bold truncate max-w-xs sm:max-w-md lg:max-w-lg text-white">
                   {course.title}
                 </h1>
-                <span className="hidden sm:inline text-[10px] text-slate-400 font-mono">
+                <span className="hidden sm:inline text-[10px] text-slate-500 font-mono">
                   {course.legalRef} • Chapitre {activeLessonIndex + 1}/{course.lessons.length}
                 </span>
               </div>
@@ -750,7 +750,7 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
               <div className="text-[11px] font-bold text-white">
                 Progression : {progress}%
               </div>
-              <div className="text-[9px] text-slate-400">
+              <div className="text-[11px] text-slate-500">
                 {completedLessons.size}/{course.lessons.length} assimilés
               </div>
             </div>
@@ -963,11 +963,11 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
                 <div className="p-3 border-b border-slate-800/60 bg-slate-900/40 space-y-2">
                   <div className="grid grid-cols-2 gap-2 text-[11px]">
                     <div className="p-2 rounded-xl bg-slate-800/50 border border-slate-700/50">
-                      <span className="text-slate-400 block text-[10px]">Durée totale</span>
+                      <span className="text-slate-500 block text-[10px]">Durée totale</span>
                       <span className="font-bold">{course.duration}</span>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-800/50 border border-slate-700/50">
-                      <span className="text-slate-400 block text-[10px]">Niveau</span>
+                      <span className="text-slate-500 block text-[10px]">Niveau</span>
                       <span className="font-bold">{course.level}</span>
                     </div>
                   </div>
@@ -1049,7 +1049,7 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
                             </h4>
                             {isLocked ? (
                               <span
-                                className="text-[9px] px-1.5 py-0.5 rounded-md font-bold shrink-0 border bg-amber-950/80 text-amber-300 border-amber-500/40 flex items-center gap-1"
+                                className="text-[11px] px-1.5 py-0.5 rounded-md font-bold shrink-0 border bg-amber-950/80 text-amber-300 border-amber-500/40 flex items-center gap-1"
                                 title={`Verrouillé : validez le test du Chapitre ${prereqIdx + 1}`}
                               >
                                 <Lock className="w-2.5 h-2.5" /> Ch. {prereqIdx + 1}
@@ -1405,13 +1405,13 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
                         <FileText className="w-5 h-5 text-[#0866FF]" />
                         <span>Ressources du module</span>
                       </h3>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-slate-500">
                         Support pédagogique et pièces jointes disponibles pour ce module
                       </p>
                     </div>
 
                     <div className="relative">
-                      <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+                      <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
                       <input
                         type="text"
                         value={resourceSearch}
@@ -1435,7 +1435,7 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
                           <h4 className="text-xs font-bold text-white truncate group-hover:text-blue-400 transition">
                             {r.title}
                           </h4>
-                          <span className="text-[10px] text-slate-400 block font-mono">
+                          <span className="text-[10px] text-slate-500 block font-mono">
                             {r.type} • {r.size}
                           </span>
                         </div>
@@ -1464,7 +1464,7 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
                         <FileEdit className="w-5 h-5 text-amber-400" />
                         <span>Cahier de notes de l'apprenant</span>
                       </h3>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-slate-500">
                         Notes enregistrées pour {course.title} (Chapitre {activeLessonIndex + 1})
                       </p>
                     </div>
@@ -1711,7 +1711,7 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
                     <h3 className="text-xl font-black text-white">
                       Évaluation Finale & Examen Certifiant
                     </h3>
-                    <p className="text-xs text-slate-400 max-w-md mx-auto">
+                    <p className="text-xs text-slate-500 max-w-md mx-auto">
                       Validez vos compétences sur {course.title}. Seuil d'accréditation officiel ARMP : <b className="text-amber-400">70%</b>
                     </p>
                   </div>
@@ -1860,7 +1860,7 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
                       </div>
                       <div>
                         <div className="font-mono text-[10px] text-slate-500 font-bold">Réf: {verifiedCertificate?.sealNumber}</div>
-                        <div className="text-[10px] text-slate-400">Kinshasa, le {verifiedCertificate ? new Date(verifiedCertificate.issuedAt).toLocaleDateString('fr-FR') : ''}</div>
+                        <div className="text-[10px] text-slate-500">Kinshasa, le {verifiedCertificate ? new Date(verifiedCertificate.issuedAt).toLocaleDateString('fr-FR') : ''}</div>
                       </div>
                     </div>
                     <div className="text-center sm:text-right">

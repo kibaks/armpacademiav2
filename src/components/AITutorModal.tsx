@@ -1626,7 +1626,7 @@ export const AITutorModal: React.FC<AITutorModalProps> = ({
                         )}
 
                         {/* Barre d'actions du message (Écouter / Pause / Copier) */}
-                        <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+                        <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500">
                           <span>{msg.timestamp}</span>
                           {msg.sender === 'tuteur' && (
                             <div className="flex items-center gap-3">
@@ -1674,7 +1674,7 @@ export const AITutorModal: React.FC<AITutorModalProps> = ({
                       Array.isArray(msg.suggestedFollowUps) &&
                       msg.suggestedFollowUps.length > 0 && (
                         <div className="pl-11 flex flex-wrap items-center gap-1.5 pt-1">
-                          <span className="text-[10px] font-bold text-slate-400 flex items-center gap-1 mr-1">
+                          <span className="text-[10px] font-bold text-slate-500 flex items-center gap-1 mr-1">
                             <MessageSquarePlus className="w-3 h-3 text-blue-500" /> Pour continuer
                           </span>
                           {msg.suggestedFollowUps.slice(0, 2).map((followUp, fIdx) => (
@@ -2238,12 +2238,12 @@ export const AITutorModal: React.FC<AITutorModalProps> = ({
                         referrerPolicy="no-referrer"
                       />
                     ) : (
-                      <User className="w-6 h-6 text-slate-400 mb-1" />
+                      <User className="w-6 h-6 text-slate-500 mb-1" />
                     )}
                     <span className="text-[10px] font-bold truncate max-w-full">
                       {currentProfile.name ? currentProfile.name.split(' ')[0] : 'Vous'}
                     </span>
-                    <span className="text-[9px] text-emerald-400 font-semibold flex items-center gap-1 mt-0.5">
+                    <span className="text-[11px] text-emerald-400 font-semibold flex items-center gap-1 mt-0.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                       {isCameraOff ? 'Caméra coupée' : 'Caméra indisponible'}
                     </span>

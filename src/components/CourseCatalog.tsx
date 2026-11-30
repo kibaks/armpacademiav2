@@ -512,7 +512,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
                             <div className="text-[10px] font-bold text-slate-800 dark:text-slate-200 truncate">
                               {ch.title}
                             </div>
-                            <div className="text-[9px] text-slate-400 flex items-center justify-between mt-0.5">
+                            <div className="text-[11px] text-slate-500 flex items-center justify-between mt-0.5">
                               <span>{ch.duration}</span>
                               <span>{ch.isCompleted ? '✓ Lu' : ch.isCurrent ? '● Actif' : 'À lire'}</span>
                             </div>
@@ -665,7 +665,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
                         <div className="grid grid-cols-3 gap-1 pt-0.5">
                           {entry.chapterGraph.map((ch) => (
                             <div key={ch.index} className="bg-white dark:bg-slate-900 rounded-md p-1 border border-slate-200/70 dark:border-slate-700/70">
-                              <div className="flex items-center justify-between text-[8px] font-mono font-bold text-slate-500">
+                              <div className="flex items-center justify-between text-[11px] font-mono font-bold text-slate-500">
                                 <span>{ch.shortLabel}</span>
                                 <span className={ch.isCompleted ? 'text-emerald-600' : 'text-blue-600'}>{ch.progressPct}%</span>
                               </div>
@@ -775,7 +775,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
           
           {/* Search bar */}
           <div className="relative flex-1 max-w-xl">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
@@ -786,7 +786,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600 font-bold"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 hover:text-slate-600 font-bold"
               >
                 ×
               </button>
@@ -1118,7 +1118,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
                         <div className="pt-3 border-t border-slate-200/80 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center space-x-3 text-xs text-slate-500 dark:text-slate-400">
                             <span className="flex items-center space-x-1">
-                              <Clock className="w-3.5 h-3.5 text-slate-400" />
+                              <Clock className="w-3.5 h-3.5 text-slate-500" />
                               <span>{course.duration}</span>
                             </span>
                             <span className="flex items-center space-x-1">
@@ -1247,7 +1247,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
                 {/* Card Content */}
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs text-slate-400 font-mono font-bold">
+                    <div className="flex items-center justify-between text-xs text-slate-500 font-mono font-bold">
                       <span className="text-blue-600 dark:text-blue-400">{course.code}</span>
                       <span>{course.lessons.length} chapitres</span>
                     </div>
@@ -1311,7 +1311,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
                           <div className="grid grid-cols-3 gap-1 pt-0.5">
                             {cardChapters.map((ch) => (
                               <div key={ch.index} className="bg-white dark:bg-slate-900 rounded px-1.5 py-1 border border-slate-200/60 dark:border-slate-700/60">
-                                <div className="flex items-center justify-between text-[8px] font-mono font-bold text-slate-500">
+                                <div className="flex items-center justify-between text-[11px] font-mono font-bold text-slate-500">
                                   <span>{ch.shortLabel}</span>
                                   <span className={ch.isCompleted ? 'text-emerald-600' : 'text-blue-600'}>{ch.progressPct}%</span>
                                 </div>
@@ -1331,7 +1331,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
 
                   {/* Bottom Tooling */}
                   <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-400">
+                    <span className="text-xs font-medium text-slate-500">
                       {course.duration}
                     </span>
 
@@ -1405,7 +1405,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
       {/* Empty State */}
       {filteredCourses.length === 0 && (
         <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 space-y-3">
-          <FolderArchive className="w-12 h-12 text-slate-400 mx-auto" />
+          <FolderArchive className="w-12 h-12 text-slate-500 mx-auto" />
           <h4 className="font-bold text-base text-slate-800 dark:text-slate-200">
             Aucun module ne correspond aux critères sélectionnés
           </h4>

@@ -1046,7 +1046,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                   <span className="px-3 py-0.5 rounded-full font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300">
                     {currentProfile.roleTitle}
                   </span>
-                  <span className="text-slate-400 font-semibold">•</span>
+                  <span className="text-slate-500 font-semibold">•</span>
                   <span className="font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
                     <Building2 className="w-3.5 h-3.5 text-blue-600" />
                     {currentProfile.institution}
@@ -1403,7 +1403,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 <div className="space-y-4 pt-2">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="relative flex-1 max-w-md">
-                      <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         value={trainerLearnerSearch}
@@ -1476,7 +1476,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                                   <Building2 className="w-3 h-3 shrink-0 text-blue-600" />
                                   <span className="truncate">{item.learner.institution}</span>
                                 </div>
-                                <div className="text-[10px] font-mono font-bold text-slate-400">
+                                <div className="text-[10px] font-mono font-bold text-slate-500">
                                   {item.learner.matricule || item.learner.id}
                                 </div>
                               </div>
@@ -1774,7 +1774,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                               <div className="text-[10px] font-bold text-slate-800 dark:text-slate-200 truncate">
                                 {ch.title}
                               </div>
-                              <div className="text-[9px] text-slate-400 flex items-center justify-between mt-0.5">
+                              <div className="text-[11px] text-slate-500 flex items-center justify-between mt-0.5">
                                 <span>{ch.duration}</span>
                                 <span>{ch.isCompleted ? '✓ Lu' : ch.isCurrent ? '● Actif' : 'À lire'}</span>
                               </div>
@@ -1821,7 +1821,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                     <div className="md:col-span-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-3 flex flex-col justify-between space-y-2">
                       <div className="flex items-center justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400">
                         <span>Comparatif des cours lus</span>
-                        <span className="font-mono text-[9px] text-blue-600">Cliquez pour afficher</span>
+                        <span className="font-mono text-[11px] text-blue-600">Cliquez pour afficher</span>
                       </div>
                       <div className="space-y-2 flex-1 flex flex-col justify-center">
                         {recentReadEntries.slice(0, 4).map((entry) => {
@@ -1968,7 +1968,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                               <span className="text-[10px] font-mono font-bold text-blue-600 dark:text-blue-400">
                                 {idx === 0 ? 'Dernier lu • ' : `Lecture #${idx + 1} • `}{item.code}
                               </span>
-                              <span className="text-[9px] font-mono text-slate-400">
+                              <span className="text-[11px] font-mono text-slate-500">
                                 {item.readAtLabel}
                               </span>
                             </div>
@@ -2053,26 +2053,26 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                   {/* Coordonnées & Institution */}
                   <div className="grid grid-cols-2 gap-3 text-xs">
                     <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-                      <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Institution</div>
+                      <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Institution</div>
                       <div className="font-extrabold text-slate-900 dark:text-white mt-0.5">{selectedLearnerDetail.institution}</div>
                     </div>
                     <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-                      <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Matricule</div>
+                      <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Matricule</div>
                       <div className="font-mono font-extrabold text-slate-900 dark:text-white mt-0.5">{selectedLearnerDetail.matricule || selectedLearnerDetail.id}</div>
                     </div>
                     <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-                      <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Email Professionnel</div>
+                      <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Email Professionnel</div>
                       <div className="font-semibold text-slate-900 dark:text-white mt-0.5 truncate">{selectedLearnerDetail.email}</div>
                     </div>
                     <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-                      <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Téléphone / WhatsApp</div>
+                      <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Téléphone / WhatsApp</div>
                       <div className="font-semibold text-slate-900 dark:text-white mt-0.5">{selectedLearnerDetail.phone || selectedLearnerDetail.whatsapp || '+243 81 000 0000'}</div>
                     </div>
                   </div>
 
                   {/* Parcours dans les modules */}
                   <div>
-                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-2.5">
+                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 mb-2.5">
                       Progression par module de formation :
                     </h4>
                     <div className="space-y-2">
@@ -2175,7 +2175,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
               {/* Facebook style intro items */}
               <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300">
                 <div className="flex items-start space-x-3">
-                  <Briefcase className="w-4 h-4 text-slate-400 mt-0.5 flex-shrink-0" />
+                  <Briefcase className="w-4 h-4 text-slate-500 mt-0.5 flex-shrink-0" />
                   <div>
                     <span>Fonction : </span>
                     <strong className="text-slate-900 dark:text-white">{currentProfile.roleTitle}</strong>
@@ -2183,7 +2183,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 </div>
 
                 <div className="flex items-start space-x-3">
-                  <Building2 className="w-4 h-4 text-slate-400 mt-0.5 flex-shrink-0" />
+                  <Building2 className="w-4 h-4 text-slate-500 mt-0.5 flex-shrink-0" />
                   <div>
                     <span>Institution : </span>
                     <strong className="text-slate-900 dark:text-white">{currentProfile.institution}</strong>
@@ -2191,7 +2191,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 </div>
 
                 <div className="flex items-start space-x-3">
-                  <Hash className="w-4 h-4 text-slate-400 mt-0.5 flex-shrink-0" />
+                  <Hash className="w-4 h-4 text-slate-500 mt-0.5 flex-shrink-0" />
                   <div>
                     <span>Matricule ARMP : </span>
                     <strong className="font-mono text-slate-900 dark:text-white">
@@ -2201,7 +2201,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 </div>
 
                 <div className="flex items-start space-x-3">
-                  <MapPin className="w-4 h-4 text-slate-400 mt-0.5 flex-shrink-0" />
+                  <MapPin className="w-4 h-4 text-slate-500 mt-0.5 flex-shrink-0" />
                   <div>
                     <span>Résidence : </span>
                     <strong className="text-slate-900 dark:text-white">{currentProfile.location || 'Kinshasa, RDC'}</strong>
@@ -2209,7 +2209,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 </div>
 
                 <div className="flex items-start space-x-3">
-                  <Globe className="w-4 h-4 text-slate-400 mt-0.5 flex-shrink-0" />
+                  <Globe className="w-4 h-4 text-slate-500 mt-0.5 flex-shrink-0" />
                   <div>
                     <span>Portail web : </span>
                     <a href={currentProfile.website || 'https://armp-rdc.org'} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-semibold">
@@ -2219,7 +2219,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 </div>
 
                 <div className="flex items-start space-x-3">
-                  <Calendar className="w-4 h-4 text-slate-400 mt-0.5 flex-shrink-0" />
+                  <Calendar className="w-4 h-4 text-slate-500 mt-0.5 flex-shrink-0" />
                   <div>
                     <span>Inscrit sur ACADEMIA : </span>
                     <strong className="text-slate-900 dark:text-white">{currentProfile.joinDate || 'Mars 2021'}</strong>
@@ -2788,7 +2788,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                   {/* Likes & Comments Count Bar */}
                   <div className="px-4 sm:px-5 py-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800">
                     <div className="flex items-center space-x-1.5">
-                      <span className="w-4 h-4 rounded-full bg-[#1877F2] text-white flex items-center justify-center text-[9px]">
+                      <span className="w-4 h-4 rounded-full bg-[#1877F2] text-white flex items-center justify-center text-[11px]">
                         👍
                       </span>
                       <span>{post.likes} mentions J'aime</span>
@@ -2841,7 +2841,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                         <div className="bg-white dark:bg-slate-800 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 flex-1">
                           <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
                             <span>{c.author}</span>
-                            <span className="text-[10px] text-slate-400 font-normal">{c.timeAgo}</span>
+                            <span className="text-[10px] text-slate-500 font-normal">{c.timeAgo}</span>
                           </div>
                           <p className="text-slate-700 dark:text-slate-300 mt-0.5">{c.text}</p>
                         </div>
@@ -2908,10 +2908,10 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 <span>Emploi & Institution de Rattachement</span>
               </h4>
               <div className="space-y-2 text-slate-700 dark:text-slate-300">
-                <div><span className="text-slate-400">Institution :</span> <strong className="text-slate-900 dark:text-white">{currentProfile.institution}</strong></div>
-                <div><span className="text-slate-400">Fonction officielle :</span> <strong>{currentProfile.roleTitle}</strong></div>
-                <div><span className="text-slate-400">Rôle système :</span> <span className="font-mono">{currentProfile.role}</span></div>
-                <div><span className="text-slate-400">Matricule agent :</span> <strong className="font-mono text-blue-600">{currentProfile.matricule || 'CGPMP-2026-REG'}</strong></div>
+                <div><span className="text-slate-500">Institution :</span> <strong className="text-slate-900 dark:text-white">{currentProfile.institution}</strong></div>
+                <div><span className="text-slate-500">Fonction officielle :</span> <strong>{currentProfile.roleTitle}</strong></div>
+                <div><span className="text-slate-500">Rôle système :</span> <span className="font-mono">{currentProfile.role}</span></div>
+                <div><span className="text-slate-500">Matricule agent :</span> <strong className="font-mono text-blue-600">{currentProfile.matricule || 'CGPMP-2026-REG'}</strong></div>
               </div>
             </div>
 
@@ -2922,10 +2922,10 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 <span>Coordonnées & Canaux Officiels</span>
               </h4>
               <div className="space-y-2 text-slate-700 dark:text-slate-300">
-                <div><span className="text-slate-400">Email professionnel :</span> <strong>{currentProfile.email}</strong></div>
-                <div><span className="text-slate-400">Téléphone d'appel :</span> <strong>{currentProfile.phone || '+243 81 234 5678'}</strong></div>
-                <div><span className="text-slate-400">Numéro WhatsApp :</span> <strong className="text-emerald-600">{currentProfile.whatsapp || 'Aucun numéro enregistré'}</strong></div>
-                <div><span className="text-slate-400">Lieu d'exercice :</span> <strong>{currentProfile.location || 'Kinshasa, RDC'}</strong></div>
+                <div><span className="text-slate-500">Email professionnel :</span> <strong>{currentProfile.email}</strong></div>
+                <div><span className="text-slate-500">Téléphone d'appel :</span> <strong>{currentProfile.phone || '+243 81 234 5678'}</strong></div>
+                <div><span className="text-slate-500">Numéro WhatsApp :</span> <strong className="text-emerald-600">{currentProfile.whatsapp || 'Aucun numéro enregistré'}</strong></div>
+                <div><span className="text-slate-500">Lieu d'exercice :</span> <strong>{currentProfile.location || 'Kinshasa, RDC'}</strong></div>
               </div>
             </div>
 
@@ -2936,13 +2936,13 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 <span>Profil Pédagogique & Certifications</span>
               </h4>
               <div className="space-y-2 text-slate-700 dark:text-slate-300">
-                <div><span className="text-slate-400">Niveau actuel :</span> <strong className="text-purple-600">{levelLabel(currentProfile.level, currentProfile.levelKey, peekLevelSettings())}</strong></div>
+                <div><span className="text-slate-500">Niveau actuel :</span> <strong className="text-purple-600">{levelLabel(currentProfile.level, currentProfile.levelKey, peekLevelSettings())}</strong></div>
                 {(currentProfile.niveauValidation || (currentProfile.niveauxModules && Object.keys(currentProfile.niveauxModules).length > 0)) && (
-                  <div className="flex items-start gap-2"><span className="text-slate-400 shrink-0">Niveaux validés :</span> <NiveauValideChips profile={currentProfile} /></div>
+                  <div className="flex items-start gap-2"><span className="text-slate-500 shrink-0">Niveaux validés :</span> <NiveauValideChips profile={currentProfile} /></div>
                 )}
-                <div><span className="text-slate-400">Score moyen évalué :</span> <strong>{avgScoreDisplay}%</strong></div>
-                <div><span className="text-slate-400">Modules validés :</span> <strong>{completedCount} / {totalCourses} modules ({overallProgress}%)</strong></div>
-                <div><span className="text-slate-400">Attestations délivrées :</span> <strong>{certificationsCount} diplômes</strong></div>
+                <div><span className="text-slate-500">Score moyen évalué :</span> <strong>{avgScoreDisplay}%</strong></div>
+                <div><span className="text-slate-500">Modules validés :</span> <strong>{completedCount} / {totalCourses} modules ({overallProgress}%)</strong></div>
+                <div><span className="text-slate-500">Attestations délivrées :</span> <strong>{certificationsCount} diplômes</strong></div>
               </div>
             </div>
 
@@ -2953,10 +2953,10 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 <span>Visibilité & Confidentialité</span>
               </h4>
               <div className="space-y-2 text-slate-700 dark:text-slate-300">
-                <div><span className="text-slate-400">Visibilité des attestations :</span> <strong>Publique (Annuaire ARMP)</strong></div>
-                <div><span className="text-slate-400">Partage hiérarchique :</span> <strong className="text-emerald-600">Activé (DFAT & Ministère)</strong></div>
-                <div><span className="text-slate-400">Double facteur 2FA :</span> <strong className={is2FAActive ? 'text-emerald-600' : 'text-amber-600'}>{is2FAActive ? 'Activé' : 'Désactivé'}</strong></div>
-                <div><span className="text-slate-400">Dernier changement mot de passe :</span> <span>{currentProfile.passwordLastChanged || 'Il y a 10 jours'}</span></div>
+                <div><span className="text-slate-500">Visibilité des attestations :</span> <strong>Publique (Annuaire ARMP)</strong></div>
+                <div><span className="text-slate-500">Partage hiérarchique :</span> <strong className="text-emerald-600">Activé (DFAT & Ministère)</strong></div>
+                <div><span className="text-slate-500">Double facteur 2FA :</span> <strong className={is2FAActive ? 'text-emerald-600' : 'text-amber-600'}>{is2FAActive ? 'Activé' : 'Désactivé'}</strong></div>
+                <div><span className="text-slate-500">Dernier changement mot de passe :</span> <span>{currentProfile.passwordLastChanged || 'Il y a 10 jours'}</span></div>
               </div>
             </div>
 
@@ -3017,7 +3017,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 </div>
 
                 <div className="border-t border-slate-100 dark:border-slate-800 pt-3 flex items-center justify-between text-xs">
-                  <span className="font-mono text-[11px] text-slate-400">
+                  <span className="font-mono text-[11px] text-slate-500">
                     Sceau n° ARMP-RDC-{2026000 + i}
                   </span>
                   <button
@@ -3324,7 +3324,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="font-bold text-slate-700 dark:text-slate-300">Fonction officielle</label>
-                  <span className="text-[10px] font-mono text-slate-400">Masque filtré</span>
+                  <span className="text-[10px] font-mono text-slate-500">Masque filtré</span>
                 </div>
                 <input
                   type="text"
@@ -3337,7 +3337,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="font-bold text-slate-700 dark:text-slate-300">Institution, Ministère ou PME</label>
-                  <span className="text-[10px] font-mono text-slate-400">Caractères spéciaux filtrés</span>
+                  <span className="text-[10px] font-mono text-slate-500">Caractères spéciaux filtrés</span>
                 </div>
                 <input
                   type="text"
@@ -3387,7 +3387,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="font-bold text-slate-700 dark:text-slate-300">Matricule / N° ARSP</label>
-                    <span className="text-[10px] font-mono text-slate-400">A-Z 0-9 - /</span>
+                    <span className="text-[10px] font-mono text-slate-500">A-Z 0-9 - /</span>
                   </div>
                   <input
                     type="text"
@@ -3464,7 +3464,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 <Camera className="w-4 h-4 text-blue-600" />
                 <span>Mettre à jour la photo de couverture</span>
               </h3>
-              <button onClick={() => { setShowCoverModal(false); setCoverDraftUrl(null); }} className="p-1 rounded-lg text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
+              <button onClick={() => { setShowCoverModal(false); setCoverDraftUrl(null); }} className="p-1 rounded-lg text-slate-500 hover:text-slate-600"><X className="w-5 h-5" /></button>
             </div>
 
             {/* Prévisualisation couverture */}
@@ -3507,7 +3507,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
               {/* Presets institutionnels — sélectionne un draft */}
               <div className="space-y-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Ou choisir une couverture institutionnelle ARMP :</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">Ou choisir une couverture institutionnelle ARMP :</span>
                 <div className="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto pr-1">
                   {availableCovers.map((cov, idx) => {
                     const isSelected = coverDraftUrl === cov.url;
@@ -3553,7 +3553,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 <Camera className="w-4 h-4 text-blue-600" />
                 <span>Mettre à jour la photo de profil</span>
               </h3>
-              <button onClick={() => { setShowAvatarModal(false); setAvatarDraftUrl(null); }} className="p-1 rounded-lg text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
+              <button onClick={() => { setShowAvatarModal(false); setAvatarDraftUrl(null); }} className="p-1 rounded-lg text-slate-500 hover:text-slate-600"><X className="w-5 h-5" /></button>
             </div>
 
             <div className="space-y-4">
@@ -3642,8 +3642,8 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
             <div className="border-t-2 border-slate-200 pt-6 flex items-center justify-between text-xs">
               <div>
-                <div className="font-mono text-[10px] text-slate-400">Date d'émission : {previewCertificate.date}</div>
-                <div className="font-mono text-[10px] text-slate-400">Identifiant : {currentProfile.certificates?.find(c=>c.courseTitle===previewCertificate.courseTitle)?.sealNumber || 'Non vérifiée'}</div>
+                <div className="font-mono text-[10px] text-slate-500">Date d'émission : {previewCertificate.date}</div>
+                <div className="font-mono text-[10px] text-slate-500">Identifiant : {currentProfile.certificates?.find(c=>c.courseTitle===previewCertificate.courseTitle)?.sealNumber || 'Non vérifiée'}</div>
               </div>
               <div className="text-right">
                 <span className="font-bold text-slate-800 block">La Direction de la Formation (DFAT)</span>
@@ -3673,7 +3673,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 <KeyRound className="w-4 h-4 text-blue-600" />
                 <span>Configuration de la 2FA</span>
               </h3>
-              <button onClick={() => setShow2FASetupModal(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setShow2FASetupModal(false)} className="text-slate-500 hover:text-slate-600">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -3765,7 +3765,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             {/* Option 2: Preloaded Library / Official Archives — avec audios */}
             {mediaPickerModal === 'image' ? (
               <div className="space-y-2.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
                   Ou sélectionner une photo institutionnelle ARMP :
                 </span>
                 <div className="grid grid-cols-2 gap-2.5 max-h-52 overflow-y-auto pr-1">
@@ -3790,7 +3790,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
               </div>
             ) : mediaPickerModal === 'video' ? (
               <div className="space-y-2.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
                   Ou choisir un extrait Masterclass ARMP officiel :
                 </span>
                 <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
@@ -3829,7 +3829,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
               </div>
             ) : (
               <div className="space-y-2.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
                   Enregistrer un Voice en direct au micro :
                 </span>
                 <div className="p-3.5 rounded-2xl border border-purple-200 dark:border-purple-800 bg-purple-50/60 dark:bg-purple-950/30 flex items-center justify-between gap-3">
@@ -3858,7 +3858,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
             {/* Option 3: Web URL input */}
             <form onSubmit={handleApplyCustomMediaUrl} className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
                 Ou insérer via un lien direct (URL) :
               </span>
               <div className="flex items-center space-x-2">

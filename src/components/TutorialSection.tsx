@@ -192,7 +192,7 @@ export const TutorialSection: React.FC<{ onExploreCourses: () => void; onOpenTut
                     <path d="M20.8 12c0 .4-.2.8-.5 1l-3.2 1.9 3.7-2v-.9Z" fill="#34A853" />
                   </svg>
                   <div className="text-left leading-none">
-                    <div className="text-[9px] font-semibold tracking-widest uppercase opacity-80">Disponible sur</div>
+                    <div className="text-[11px] font-semibold tracking-widest uppercase opacity-80">Disponible sur</div>
                     <div className="text-[13px] font-bold -mt-0.5">Google Play</div>
                   </div>
                 </a>
@@ -205,7 +205,7 @@ export const TutorialSection: React.FC<{ onExploreCourses: () => void; onOpenTut
                     <path d="M12.04 2c-1.9 0-3.2 1-4 2.1-.8 1-1.1 2.4-.9 3.7 1.1.1 2.2-.4 2.9-1.2.7-.8 1.1-1.9.9-3-.5 0-1.1-.1-1.6-.4-.5-.3-1-.8-1.3-1.4.6-.7 1.5-1.2 2.4-1.4.8-.2 1.7-.1 2.4.3-.1.6-.3 1.1-.8 1.3ZM12 8.8c-1.4 0-2.2.7-3.2.7-.9 0-1.7-.7-2.6-.7-1.3 0-2.5.8-3.2 2-.9 1.6-.7 3.7.5 5.2.6.8 1.4 1.6 2.3 1.6.9 0 1.2-.6 2.1-.6.9 0 1.1.6 2 .6 1 0 1.6-.9 2.2-1.6.6-.8 1-1.5 1-2.5 0-.9-.4-1.5-1-2-.6-.5-1.5-.8-2.1-.7Z" />
                   </svg>
                   <div className="text-left leading-none">
-                    <div className="text-[9px] font-semibold tracking-wide opacity-80">Télécharger dans</div>
+                    <div className="text-[11px] font-semibold tracking-wide opacity-80">Télécharger dans</div>
                     <div className="text-[13px] font-bold -mt-0.5">l’App Store</div>
                   </div>
                 </a>

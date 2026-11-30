@@ -215,7 +215,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
+          <div className="flex items-center justify-between text-slate-500">
             <span className="text-xs font-semibold">Apprenants enregistrés</span>
             <Users className="w-4 h-4 text-blue-500" />
           </div>
@@ -227,13 +227,13 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               Profils enregistrés
             </span>
           </div>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-slate-500">
             {dynamicStats.cgpmpStats.totalParticipants} participants demandés (comptés séparément)
           </p>
         </div>
 
         <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
+          <div className="flex items-center justify-between text-slate-500">
             <span className="text-xs font-semibold">Taux Global de Réussite</span>
             <Award className="w-4 h-4 text-emerald-500" />
           </div>
@@ -245,11 +245,11 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <CheckCircle2 className="w-3 h-3 mr-0.5" /> Évaluations
             </span>
           </div>
-          <p className="text-[11px] text-slate-400">Réussite pédagogique à partir de 70%</p>
+          <p className="text-[11px] text-slate-500">Réussite pédagogique à partir de 70%</p>
         </div>
 
         <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
+          <div className="flex items-center justify-between text-slate-500">
             <span className="text-xs font-semibold">Institutions & Dossiers CGPMP</span>
             <Building2 className="w-4 h-4 text-purple-500" />
           </div>
@@ -261,13 +261,13 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               • {dynamicStats.cgpmpStats.total} dossiers
             </span>
           </div>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-slate-500">
             {dynamicStats.cgpmpStats.approved} approuvés DFAT • {dynamicStats.cgpmpStats.pending} en attente
           </p>
         </div>
 
         <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-slate-400">
+          <div className="flex items-center justify-between text-slate-500">
             <span className="text-xs font-semibold">Volume d’Heures Pédagogiques</span>
             <Layers className="w-4 h-4 text-amber-500" />
           </div>
@@ -277,7 +277,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
             </span>
             <span className="text-xs text-amber-600 font-semibold">{courses.length} modules</span>
           </div>
-          <p className="text-[11px] text-slate-400">Enseignement synchrone & asynchrone</p>
+          <p className="text-[11px] text-slate-500">Enseignement synchrone & asynchrone</p>
         </div>
 
       </div>
@@ -293,7 +293,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                 <TrendingUp className="w-4 h-4 text-blue-600" />
                 <span>Courbe Dynamique des Apprenants & Certifications ({selectedPeriod})</span>
               </h4>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-500">
                 Évolution mensuelle consolidée à partir des modules validés et des sessions CGPMP
               </p>
             </div>
@@ -422,7 +422,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <Layers className="w-4 h-4 text-purple-500" />
               <span>État Réel des Dossiers CGPMP (Firestore)</span>
             </h4>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-slate-500 mt-0.5">
               Synchronisé avec le Guichet Unique CGPMP / DFAT
             </p>
           </div>
@@ -488,7 +488,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <Building2 className="w-4 h-4 text-blue-500" />
               <span>Suivi par Institution et Cellule ({selectedPeriod})</span>
             </h4>
-            <span className="text-[11px] text-slate-400">Taux de réussite</span>
+            <span className="text-[11px] text-slate-500">Taux de réussite</span>
           </div>
 
           <div className="space-y-3">
@@ -504,7 +504,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                     style={{ width: `${inst.passRate}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-400">
+                <div className="flex items-center justify-between text-[11px] text-slate-500">
                   <span>{inst.learners} inscrits</span>
                   <span>{inst.completed} certificats délivrés</span>
                 </div>
@@ -520,7 +520,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <Award className="w-4 h-4 text-amber-500" />
               <span>Maîtrise par Axe Réglementaire</span>
             </h4>
-            <span className="text-[11px] text-slate-400">Conformité Loi 10/010</span>
+            <span className="text-[11px] text-slate-500">Conformité Loi 10/010</span>
           </div>
 
           <div className="space-y-3.5">
@@ -590,7 +590,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                         Persisté Firestore ✓
                       </span>
                     </div>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-500">
                       Généré le {activeReport.generatedAt} • Période : {activeReport.period} • Score conformité : {activeReport.complianceScore}%
                     </p>
                   </div>

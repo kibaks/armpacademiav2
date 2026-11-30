@@ -56,3 +56,13 @@ html, body {
   }
 }
 
+
+/* Mode sombre : le fond et le schéma de couleurs suivent la classe .dark */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #020617;
+  color: #e2e8f0;
+}
