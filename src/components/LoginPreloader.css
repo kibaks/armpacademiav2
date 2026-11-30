@@ -1,0 +1,103 @@
+/* Préchargement après connexion : le logo apparaît, respire, puis le portail s'ouvre. */
+.login-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background: radial-gradient(circle at 50% 40%, #ffffff 0%, #f1f5f9 70%);
+  color: #0c3b7c;
+  animation: login-preloader-fade-in 220ms ease-out both;
+}
+
+.dark .login-preloader,
+html.dark .login-preloader {
+  background: radial-gradient(circle at 50% 40%, #0f172a 0%, #020617 75%);
+  color: #e2e8f0;
+}
+
+.login-preloader__logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  animation: login-preloader-logo-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.login-preloader__logo::before,
+.login-preloader__logo::after {
+  content: '';
+  position: absolute;
+  inset: -18px;
+  border-radius: 9999px;
+  border: 2px solid rgba(12, 59, 124, 0.25);
+  animation: login-preloader-ring 1.8s ease-out infinite;
+  pointer-events: none;
+}
+
+.login-preloader__logo::after {
+  animation-delay: 0.9s;
+}
+
+.login-preloader__text {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  opacity: 0.8;
+  animation: login-preloader-text-in 500ms 350ms ease-out both;
+}
+
+.login-preloader__dots {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.login-preloader__dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #d8aa4b;
+  animation: login-preloader-dot 1.2s ease-in-out infinite;
+}
+
+.login-preloader__dots span:nth-child(2) { animation-delay: 0.15s; }
+.login-preloader__dots span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes login-preloader-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes login-preloader-logo-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.92); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+@keyframes login-preloader-ring {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+@keyframes login-preloader-text-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 0.8; transform: translateY(0); }
+}
+
+@keyframes login-preloader-dot {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+  40% { transform: translateY(-5px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-preloader,
+  .login-preloader__logo,
+  .login-preloader__logo::before,
+  .login-preloader__logo::after,
+  .login-preloader__text,
+  .login-preloader__dots span {
+    animation: none;
+  }
+}

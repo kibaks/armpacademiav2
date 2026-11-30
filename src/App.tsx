@@ -60,6 +60,7 @@ import {
   TrainerPortal 
 } from './components/TrainerPortal';
 import { InstitutionalPreloader } from './components/InstitutionalPreloader';
+import { LoginPreloader } from './components/LoginPreloader';
 import { ArmpLogo } from './components/ArmpLogo';
 
 import { 
@@ -221,6 +222,8 @@ export default function App() {
   const [tutorInitialPersona, setTutorInitialPersona] = useState<'henri' | 'denise' | 'charline' | 'vivienne' | 'eloise' | null>(null);
   const [pendingTutorAfterAuth, setPendingTutorAfterAuth] = useState(false);
   const [pendingPlacementAfterAuth, setPendingPlacementAfterAuth] = useState(false);
+  // Préchargement affiché après une connexion réussie (animation du logo)
+  const [isLoginPreloading, setIsLoginPreloading] = useState(false);
   const [isPlacementOpen, setIsPlacementOpen] = useState(false);
   const [selectedCourseForPlayer, setSelectedCourseForPlayer] = useState<CourseModule | null>(null);
   const [preselectedCourseForCgpmp, setPreselectedCourseForCgpmp] = useState<CourseModule | null>(null);
@@ -247,6 +250,13 @@ export default function App() {
   };
 
   // 1. Persist Active Tab to localStorage
+  // Durée minimale du préchargement après connexion, puis ouverture du portail
+  useEffect(() => {
+    if (!isLoginPreloading) return;
+    const timer = window.setTimeout(() => setIsLoginPreloading(false), 2400);
+    return () => window.clearTimeout(timer);
+  }, [isLoginPreloading]);
+
   useEffect(() => {
     localStorage.setItem('armp_active_tab', activeTab);
   }, [activeTab]);
@@ -534,6 +544,7 @@ export default function App() {
     setIsSessionLocked(false);
     window.dispatchEvent(new Event('academia-session-verified'));
     setIsAuthModalOpen(false);
+    setIsLoginPreloading(true);
 
     if (pendingCourseForAuth) {
       setSelectedCourseForPlayer(pendingCourseForAuth);
@@ -562,6 +573,7 @@ export default function App() {
     setCurrentRole(role);
     setIsAuthenticated(true);
     setIsAuthModalOpen(false);
+    setIsLoginPreloading(true);
     const demoProf = profiles[role] || DEMO_PROFILES[role];
     localStorage.setItem('armp_session_profile', JSON.stringify(demoProf));
     showToast(`Session active : ${demoProf.roleTitle}`);
@@ -934,6 +946,8 @@ export default function App() {
       
       {/* Institutional Preloader */}
       <InstitutionalPreloader isLoading={isAppLoading} statusText={preloaderStatus} />
+      {/* Préchargement après connexion */}
+      <LoginPreloader visible={isLoginPreloading} />
       {isAuthenticated && limitedService && <div role="status" className="fixed bottom-4 left-4 right-4 z-[80] mx-auto max-w-2xl rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 shadow-lg">Service limité : vous pouvez consulter les cours disponibles. Les modifications non confirmées ne sont pas enregistrées.</div>}
       {isAuthenticated && <EngineStartupNotice key={storedProfile.id} userId={storedProfile.id} />}
 
