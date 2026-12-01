@@ -36,7 +36,7 @@ export const TutorialSection: React.FC<{ onExploreCourses: () => void; onOpenTut
   ];
 
   return (
-    <div className="bg-[#fbfbfd] dark:bg-black text-zinc-900 dark:text-white">
+    <div className="bg-transparent text-zinc-900 dark:text-white">
       {/* ==================== SECTION 1 : MACBOOK CENTRÉ — GRANDE CAPTURE ==================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 pb-10 sm:pb-14 text-center overflow-hidden">
         <p className="text-[11px] font-bold tracking-[0.18em] text-[#bf4800] uppercase">ACADEMIA ITECH • ARMP RDC • Loi n° 10/010</p>

@@ -1035,7 +1035,7 @@ export default function App() {
                 
                 <div 
                   onClick={() => setActiveTab('catalogue')}
-                  className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-blue-500 transition cursor-pointer flex items-center space-x-3 group"
+                  className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-blue-500 transition cursor-pointer flex items-center space-x-3 group"
                 >
                   <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center font-bold group-hover:scale-110 transition">
                     <BookOpen className="w-5 h-5" />
@@ -1048,7 +1048,7 @@ export default function App() {
 
                 <div 
                   onClick={() => setActiveTab('demander')}
-                  className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-purple-500 transition cursor-pointer flex items-center space-x-3 group"
+                  className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-purple-500 transition cursor-pointer flex items-center space-x-3 group"
                 >
                   <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950 text-purple-600 flex items-center justify-center font-bold group-hover:scale-110 transition">
                     <Building2 className="w-5 h-5" />
@@ -1061,7 +1061,7 @@ export default function App() {
 
                 <div 
                   onClick={() => setActiveTab('textes')}
-                  className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-amber-500 transition cursor-pointer flex items-center space-x-3 group"
+                  className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-amber-500 transition cursor-pointer flex items-center space-x-3 group"
                 >
                   <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 flex items-center justify-center font-bold group-hover:scale-110 transition">
                     <Scale className="w-5 h-5" />
@@ -1074,7 +1074,7 @@ export default function App() {
 
                 <div 
                   onClick={() => handleOpenTutor()}
-                  className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500 transition cursor-pointer flex items-center space-x-3 group"
+                  className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500 transition cursor-pointer flex items-center space-x-3 group"
                 >
                   <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center font-bold group-hover:scale-110 transition">
                     <Bot className="w-5 h-5" />
@@ -1124,7 +1124,7 @@ export default function App() {
 
             {/* Institutional Mentor Banner */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 flex flex-col md:flex-row items-center gap-6 shadow-sm">
+              <div className="bg-slate-100 dark:bg-slate-950 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 flex flex-col md:flex-row items-center gap-6 shadow-sm">
                 <img 
                   src={imgMentor} 
                   alt="Mentor Juridique ARMP" 

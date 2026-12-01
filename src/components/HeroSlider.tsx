@@ -424,7 +424,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
       </div>
 
       {/* ===== BANDEAU FORMATION (remplace ARMP/DGCMP) ===== */}
-      <div className="border-t border-sky-100 bg-white px-4 py-4 sm:py-5">
+      <div className="border-t border-slate-200 bg-slate-100 dark:bg-slate-950 px-4 py-4 sm:py-5">
         <div className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 text-center">
           {[
             { k: 'Catalogue de cours', v: 'Parcours progressif', icon: BookOpen },

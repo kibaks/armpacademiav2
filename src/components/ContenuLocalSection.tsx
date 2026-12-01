@@ -9,7 +9,7 @@ export const ContenuLocalSection: React.FC<{
   onSelectPmeDemoAccount?: (profile: UserProfile, openModuleId?: string) => void;
 }> = ({ onExploreCourses, onOpenTuteur, onSelectPmeDemoAccount }) => {
   return (
-    <div className="bg-white dark:bg-black text-zinc-900 dark:text-white border-t border-zinc-100 dark:border-zinc-900">
+    <div className="bg-transparent text-zinc-900 dark:text-white border-t border-zinc-100 dark:border-zinc-900">
       {/* ===== Header ===== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-8 text-center">
         <p className="text-[11px] font-bold tracking-[0.2em] text-[#bf4800] uppercase">Contenu Local • Loi 17/001 • ARSP • Loi 10/010</p>
@@ -163,7 +163,7 @@ export const ContenuLocalSection: React.FC<{
 
       {/* ===== Parcours PME ===== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-        <div className="rounded-[28px] bg-[#fbfbfd] dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 p-6 sm:p-8 lg:p-10">
+        <div className="rounded-[28px] bg-slate-100 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 p-6 sm:p-8 lg:p-10">
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
             <div className="max-w-xl">
               <p className="text-[11px] font-bold tracking-[0.18em] text-[#bf4800] uppercase">Parcours PME • 4 étapes • Attestation ARSP</p>
@@ -223,7 +223,7 @@ export const ContenuLocalSection: React.FC<{
                 color: 'bg-[#0C3B7C]',
               },
             ].map((s) => (
-              <div key={s.n} className="rounded-[18px] bg-white dark:bg-black border border-zinc-200/70 dark:border-zinc-800 p-5 sm:p-6 flex flex-col">
+              <div key={s.n} className="rounded-[18px] bg-slate-100 dark:bg-slate-950 border border-zinc-200/70 dark:border-zinc-800 p-5 sm:p-6 flex flex-col">
                 <div className="flex items-center gap-3">
                   <div className={`w-8 h-8 rounded-full ${s.color} text-white flex items-center justify-center text-[11px] font-black`}>{s.n}</div>
                   <s.icon className="w-5 h-5 text-zinc-900 dark:text-white" strokeWidth={1.8} />
