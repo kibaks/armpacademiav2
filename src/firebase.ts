@@ -123,13 +123,14 @@ export async function testFirestoreConnection(): Promise<boolean> {
 
 // Build initial profile helper
 export function buildDefaultProfile(uid: string, email: string, name: string, role: UserRole = 'cgpmp_member'): UserProfile {
-  const base = DEMO_PROFILES[role] || DEMO_PROFILES['cgpmp_member'];
+  const { placementScore: _demoScore, levelKey: _demoLevelKey, ...base } = DEMO_PROFILES[role] || DEMO_PROFILES['cgpmp_member'];
   return {
     ...base,
     id: uid,
     email: email || base.email,
     name: name || base.name,
     role: role,
+    level: 'Non évalué',
     roleTitle: base.roleTitle,
     institution: base.institution,
     completedModulesCount: 0,

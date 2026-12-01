@@ -312,6 +312,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   );
   const lastLearningCourse = learningStats.lastLearningCourse;
   const avgScoreDisplay = learningStats.averageScore;
+  const hasRecordedScore = currentProfile.placementScore != null || Object.values(currentProfile.quizScoresByCourse || {}).some(score => Number.isFinite(score));
   const completedCount = learningStats.completedCoursesCount;
   const inProgressCount = learningStats.inProgressCoursesCount;
   const certificationsCount = learningStats.certificationsCount;
@@ -1127,7 +1128,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                           <Target className="w-3 h-3" /> Score QCM
                         </div>
                         <div className="text-sm font-black text-emerald-700 dark:text-emerald-300">
-                          {avgScoreDisplay}% <span className="text-[10px] font-semibold text-emerald-600/70">moyen</span>
+                          {hasRecordedScore ? `${avgScoreDisplay}%` : 'Non évalué'} <span className="text-[10px] font-semibold text-emerald-600/70">moyen</span>
                         </div>
                       </div>
                       <div className="px-2.5 py-1.5 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200/70 dark:border-purple-900/50">
@@ -1604,7 +1605,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                       Niveau d’évolution & Graphique de Lecture des Cours
                     </div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                      {levelLabel(currentProfile.level, currentProfile.levelKey, peekLevelSettings())} • Score moyen : {avgScoreDisplay}% • +{monthlyDeltaPct}% ce trimestre
+                      {levelLabel(currentProfile.level, currentProfile.levelKey, peekLevelSettings())} • Score moyen : {hasRecordedScore ? `${avgScoreDisplay}%` : 'Non évalué'} • +{monthlyDeltaPct}% ce trimestre
                       {' '}
                       <NiveauValideChips profile={currentProfile} />
                     </div>
@@ -1790,7 +1791,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                           <div className="flex items-center justify-between text-[10px] font-mono font-bold mb-1.5">
                             <span className="text-amber-800 dark:text-amber-300">QCM</span>
                             <span className="text-amber-700 dark:text-amber-400">
-                              {currentProfile.quizScoresByCourse?.[activeGraphEntry.courseId] ?? (activeGraphEntry.progressPct >= 100 ? 88 : 0)}%
+                              {currentProfile.quizScoresByCourse?.[activeGraphEntry.courseId] != null ? `${currentProfile.quizScoresByCourse[activeGraphEntry.courseId]}%` : 'Non évalué'}
                             </span>
                           </div>
                           <div className="w-full h-16 bg-amber-200/50 dark:bg-slate-700 rounded-lg overflow-hidden flex items-end p-0.5">
@@ -1798,9 +1799,9 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                               className="w-full rounded-md bg-gradient-to-t from-amber-600 to-amber-400 transition-all duration-700"
                               style={{
                                 height: `${Math.max(
-                                  18,
+                                  0,
                                   currentProfile.quizScoresByCourse?.[activeGraphEntry.courseId] ??
-                                    (activeGraphEntry.progressPct >= 100 ? 88 : Math.round(activeGraphEntry.progressPct * 0.5))
+                                    0
                                 )}%`
                               }}
                             />
@@ -2079,8 +2080,8 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                       {courses.map((course) => {
                         const isComp = selectedLearnerDetail.completedCourseIds?.includes(course.id) ||
                           (selectedLearnerDetail.courseProgress?.[course.id] ?? 0) >= 100;
-                        const prog = isComp ? 100 : selectedLearnerDetail.courseProgress?.[course.id] ?? (selectedLearnerDetail.placementScore ? Math.min(85, selectedLearnerDetail.placementScore) : 40);
-                        const score = isComp ? 88 : selectedLearnerDetail.quizScoresByCourse?.[course.id] ?? (selectedLearnerDetail.placementScore || 75);
+                        const prog = isComp ? 100 : selectedLearnerDetail.courseProgress?.[course.id] ?? 0;
+                        const score = selectedLearnerDetail.quizScoresByCourse?.[course.id];
 
                         return (
                           <div
@@ -2109,7 +2110,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                                   : 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300'
                               }`}
                             >
-                              {isComp ? `Validé (${score}%)` : `En cours (${score}%)`}
+                              {score == null ? 'Non évalué' : `${isComp ? 'Validé' : 'En cours'} (${score}%)`}
                             </span>
                           </div>
                         );
@@ -2241,7 +2242,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                   <div>
                     <span>Niveau certifié : </span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300">
-                      {levelLabel(currentProfile.level, currentProfile.levelKey, peekLevelSettings())} ({currentProfile.placementScore || 85}%)
+                      {levelLabel(currentProfile.level, currentProfile.levelKey, peekLevelSettings())} ({currentProfile.placementScore != null ? `${currentProfile.placementScore}%` : 'Non évalué'})
                     </span>
                     <span className="block mt-1.5">
                       <NiveauValideChips profile={currentProfile} />
@@ -2940,7 +2941,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 {(currentProfile.niveauValidation || (currentProfile.niveauxModules && Object.keys(currentProfile.niveauxModules).length > 0)) && (
                   <div className="flex items-start gap-2"><span className="text-slate-400 shrink-0">Niveaux validés :</span> <NiveauValideChips profile={currentProfile} /></div>
                 )}
-                <div><span className="text-slate-400">Score moyen évalué :</span> <strong>{avgScoreDisplay}%</strong></div>
+                <div><span className="text-slate-400">Score moyen évalué :</span> <strong>{hasRecordedScore ? `${avgScoreDisplay}%` : 'Non évalué'}</strong></div>
                 <div><span className="text-slate-400">Modules validés :</span> <strong>{completedCount} / {totalCourses} modules ({overallProgress}%)</strong></div>
                 <div><span className="text-slate-400">Attestations délivrées :</span> <strong>{certificationsCount} diplômes</strong></div>
               </div>

@@ -97,7 +97,7 @@ export const LearningEvolution: React.FC<{ profile: UserProfile; compact?: boole
       <div className="grid grid-cols-3 gap-2">
         <div className="bg-[#F0F2F5] dark:bg-slate-800 rounded-xl p-2.5 text-center"><div className="flex items-center justify-center gap-1 text-[11px] text-[#65676B]"><BookOpen className="w-3.5 h-3.5" /> Modules</div><div className="font-black text-[#050505] dark:text-white">{m.completed}</div><div className="text-[10px] text-[#65676B]">{m.pctCourses}%</div></div>
         <div className="bg-[#F0F2F5] dark:bg-slate-800 rounded-xl p-2.5 text-center"><div className="flex items-center justify-center gap-1 text-[11px] text-[#65676B]"><Award className="w-3.5 h-3.5" /> Certifs</div><div className="font-black text-emerald-600">{m.certs}</div><div className="text-[10px] text-[#65676B]">DFAT</div></div>
-        <div className="bg-[#F0F2F5] dark:bg-slate-800 rounded-xl p-2.5 text-center"><div className="flex items-center justify-center gap-1 text-[11px] text-[#65676B]"><Target className="w-3.5 h-3.5" /> Score</div><div className="font-black text-[#0866FF]">{m.score || '—'}%</div><div className="text-[10px] text-[#65676B]">Placement</div></div>
+        <div className="bg-[#F0F2F5] dark:bg-slate-800 rounded-xl p-2.5 text-center"><div className="flex items-center justify-center gap-1 text-[11px] text-[#65676B]"><Target className="w-3.5 h-3.5" /> Score</div><div className="font-black text-[#0866FF]">{profile.placementScore != null ? `${m.score}%` : 'Non évalué'}</div><div className="text-[10px] text-[#65676B]">Placement</div></div>
       </div>
 
       {m.toNext > 0 && (

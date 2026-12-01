@@ -41,3 +41,10 @@ export function gradeInitiation(answers: unknown) {
   const correct = INITIATION_ASSESSMENT.filter((q, i) => q.answer === answers[i]).length;
   return { correct, score: Math.round(correct * 100 / INITIATION_ASSESSMENT.length) };
 }
+
+// A missing result is distinct from an actual zero. Never infer a grade from a level.
+export function latestPlacementScore(attempts: { score?: unknown; date?: unknown }[]): number | null {
+  const graded = attempts.filter(a => typeof a.score === 'number' && Number.isFinite(a.score) && a.score >= 0 && a.score <= 100);
+  const timestamp = (a: { date?: unknown }) => typeof a.date === 'string' && Number.isFinite(Date.parse(a.date)) ? Date.parse(a.date) : 0;
+  return graded.length ? [...graded].sort((a, b) => timestamp(b) - timestamp(a))[0].score as number : null;
+}

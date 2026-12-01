@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validatedStage, gradeInitiation, learnerLevelGuidance, beginnerAdvancedRedirect } from '../shared/learnerProgression';
+import { validatedStage, latestPlacementScore, gradeInitiation, learnerLevelGuidance, beginnerAdvancedRedirect } from '../shared/learnerProgression';
 test('no attempt or failed attempt keeps initiation; a passed test unlocks the next stage', () => {
   assert.equal(validatedStage([]), 'Initiation');
   assert.equal(validatedStage([{ level: 'Avancé', passed: false }]), 'Initiation');
@@ -24,4 +24,11 @@ test('grading uses canonical indexes, never client-provided correctness flags', 
 test('tutor guidance differs between confirmed learning stages', () => {
   assert.match(learnerLevelGuidance('Initiation'), /définis les termes/);
   assert.match(learnerLevelGuidance('Approfondi'), /bases acquises/);
+});
+
+test('placement score comes from the latest recorded assessment, including zero, without a demo fallback', () => {
+  assert.equal(latestPlacementScore([]), null);
+  assert.equal(latestPlacementScore([{score: 78, date: '2026-11-01'}, {score: 0, date: '2026-12-01'}]), 0);
+  assert.equal(latestPlacementScore([{score: 25, date: '2026-12-01'}, {score: 90, date: '2026-11-01'}]), 25);
+  assert.equal(latestPlacementScore([{score: NaN}, {score: 101}, {score: -1}, {score: '78'}]), null);
 });

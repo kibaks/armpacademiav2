@@ -393,7 +393,7 @@ export default function App() {
     return () => controller.abort();
   }, [isAuthenticated, storedProfile.id, courses, readyTutorUid]);
   useEffect(() => () => clearGeneratedInitiationVideos(), [isAuthenticated, storedProfile.id]);
-  const [verifiedStage, setVerifiedStage] = useState<{ uid: string; stage: LearningStage } | null>(null);
+  const [verifiedStage, setVerifiedStage] = useState<{ uid: string; stage: LearningStage; placementScore: number | null } | null>(null);
   const [initiationDeadline, setInitiationDeadline] = useState<{ uid: string; expiresAt: number; enforced: boolean } | null>(null);
   useEffect(() => {
     if (!isAuthenticated) { setVerifiedStage(null); setInitiationDeadline(null); return; }
@@ -401,7 +401,7 @@ export default function App() {
     void authenticatedFetch('/api/learning-level', { signal: abort.signal }).then(async response => {
       if (!response.ok) throw new Error('level-unavailable');
       const data = await response.json();
-      if (!abort.signal.aborted) setVerifiedStage({ uid: storedProfile.id, stage: data.stage });
+      if (!abort.signal.aborted) setVerifiedStage({ uid: storedProfile.id, stage: data.stage, placementScore: data.placementScore ?? null });
       if (!abort.signal.aborted) setInitiationDeadline(data.initiation?.required && typeof data.initiation.expiresAt === 'number' ? { uid: storedProfile.id, expiresAt: data.initiation.expiresAt, enforced: data.initiation.enforced === true } : null);
     }).catch(() => { if (!abort.signal.aborted) showToast('Vérification du niveau indisponible. Le parcours d’initiation reste accessible.'); });
     return () => abort.abort();
@@ -415,10 +415,10 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [isAuthenticated, confirmedStage, initiationDeadline, storedProfile.id]);
   const currentProfile: UserProfile = useMemo(() => ['super_admin', 'dfat_admin', 'formateur'].includes(storedProfile.role) ? storedProfile : {
-    ...storedProfile, niveauValidation: confirmedStage,
+    ...storedProfile, placementScore: verifiedStage?.uid === storedProfile.id ? verifiedStage.placementScore ?? undefined : undefined, niveauValidation: confirmedStage,
     level: confirmedStage === 'Initiation' ? 'Débutant' : confirmedStage === 'Approfondi' ? 'Intermédiaire' : 'Avancé',
     levelKey: confirmedStage === 'Initiation' ? 'debutant' : confirmedStage === 'Approfondi' ? 'intermediaire' : 'avance'
-  }, [storedProfile, confirmedStage]);
+  }, [storedProfile, confirmedStage, verifiedStage]);
   const onboarding = getLearnerOnboarding(currentProfile, courses);
   // Start in initiation on sign-in, without trapping subsequent portal/profile navigation.
   useEffect(() => {
@@ -729,14 +729,14 @@ export default function App() {
     const verifiedResponse = await authenticatedFetch('/api/learning-level');
     if (!verifiedResponse.ok) throw new Error('Le résultat ne peut pas être confirmé. Réessayez.');
     const verifiedResult = await verifiedResponse.json();
-    setVerifiedStage({ uid: currentProfile.id, stage: verifiedResult.stage });
+    setVerifiedStage({ uid: currentProfile.id, stage: verifiedResult.stage, placementScore: verifiedResult.placementScore ?? null });
     const lvlCfg = await getLevelSettings();
     const levelKey = levelKeyFromLabel(level, lvlCfg);
     const updated: UserProfile = {
       ...currentProfile,
       level: verifiedResult.stage === 'Initiation' ? 'Débutant' : verifiedResult.stage === 'Approfondi' ? 'Intermédiaire' : 'Avancé',
       levelKey: verifiedResult.stage === 'Initiation' ? 'debutant' : verifiedResult.stage === 'Approfondi' ? 'intermediaire' : 'avance',
-      placementScore: score,
+      placementScore: verifiedResult.placementScore ?? undefined,
       ...(validation
         ? {
             niveauValidation: validation.niveau,

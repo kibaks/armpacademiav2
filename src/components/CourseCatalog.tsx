@@ -528,7 +528,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
                         <div className="flex items-center justify-between text-[10px] font-mono font-bold mb-1">
                           <span className="text-amber-800 dark:text-amber-300">QCM</span>
                           <span className="text-amber-700 dark:text-amber-400">
-                            {currentProfile.quizScoresByCourse?.[activeCatalogGraphEntry.courseId] ?? 0}%
+                            {currentProfile.quizScoresByCourse?.[activeCatalogGraphEntry.courseId] != null ? `${currentProfile.quizScoresByCourse[activeCatalogGraphEntry.courseId]}%` : 'Non évalué'}
                           </span>
                         </div>
                         <div className="w-full h-14 bg-amber-200/50 dark:bg-slate-700 rounded-lg overflow-hidden flex items-end p-0.5">
@@ -536,7 +536,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
                             className="w-full rounded-md bg-gradient-to-t from-amber-600 to-amber-400 transition-all duration-700"
                             style={{
                               height: `${Math.max(
-                                18,
+                                0,
                                 currentProfile.quizScoresByCourse?.[activeCatalogGraphEntry.courseId] ??
                                   0
                               )}%`
