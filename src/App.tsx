@@ -32,7 +32,7 @@ import {
   AnalyticsDashboard 
 } from './components/AnalyticsDashboard';
 import { SkeletonLoader } from './components/SkeletonLoader';
-const AdminSpace = React.lazy(() => import('./components/AdminSpace').then(m => ({ default: m.AdminSpace })));
+import { AdminSpace } from './components/AdminSpace';
 import { 
   LegalDocsViewer 
 } from './components/LegalDocsViewer';
@@ -350,11 +350,18 @@ export default function App() {
       if (detail.code !== 'MFA_REQUIRED') void firebaseLogout().catch(() => {});
     };
     const refreshed = () => { void restore(); };
-    const unsubscribe = onIdTokenChanged(auth, () => { void restore(); });
-    void restoreBackendSession().catch(() => showToast('Restauration de session indisponible. Réessayez.'));
+    // Restore the server cookie/Firebase bridge before checking the previous browser token.
+    // Otherwise a stale token can log out a valid restored session during startup.
+    let bridging = true;
+    let disposed = false;
+    const unsubscribe = onIdTokenChanged(auth, () => { if (!bridging && !disposed) void restore(); });
+    void restoreBackendSession()
+      .catch(() => { if (!disposed) showToast('Restauration de session indisponible. Réessayez.'); })
+      .finally(() => { bridging = false; if (!disposed) void restore(); });
     window.addEventListener('academia-session-required', required);
     window.addEventListener('academia-session-verified', refreshed);
     return () => {
+      disposed = true;
       ++sessionGeneration.current;
       window.clearTimeout(timeout); unsubscribe();
       window.removeEventListener('academia-session-required', required);
