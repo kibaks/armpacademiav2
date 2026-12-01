@@ -988,8 +988,18 @@ export default function App() {
 
       {/* Fil d'Ariane supprimé à la demande — Breadcrumbs retiré */}
 
+      {/* Full-width homepage slideshow, outside the bounded content frame. */}
+      {activeTab === 'accueil' && (
+        <HeroSlider
+          onExploreCourses={() => setActiveTab('catalogue')}
+          onOpenTuteur={handleOpenTutor}
+          onOpenPlacement={handleOpenPlacement}
+          isDarkMode={isDarkMode}
+        />
+      )}
+
       {/* Main Container Viewport */}
-      <main className="portal-frame portal-content flex-1">
+      <main className={`portal-frame portal-content flex-1 ${activeTab === 'accueil' ? 'pt-12' : ''}`}>
         {isAuthenticated && onboarding.required && activeTab === 'initiation' && <div className="px-4 sm:px-6 lg:px-8 py-6">
           <InitiationPathway modules={onboarding.modules} isRead={onboarding.isRead} ready={onboarding.readyForTest} expiresAt={initiationDeadline?.uid === currentProfile.id ? initiationDeadline.expiresAt : undefined} enforced={initiationDeadline?.uid === currentProfile.id && initiationDeadline.enforced} showHeader={false} onReturnPortal={() => setActiveTab('accueil')} onOpen={handleOpenCourse} onTest={handleOpenPlacement} onTutor={() => handleOpenTutor()} onLogout={handleLogout} />
         </div>}
@@ -999,14 +1009,6 @@ export default function App() {
         {activeTab === 'accueil' && (
           <div className="space-y-12 pb-12">
             
-            {/* Hero Slider — 5 slides renforcement capacités */}
-            <HeroSlider
-              onExploreCourses={() => setActiveTab('catalogue')}
-              onOpenTuteur={handleOpenTutor}
-              onOpenPlacement={handleOpenPlacement}
-              isDarkMode={isDarkMode}
-            />
-
             {/* Tutoriels + Captures Téléphone/Ordinateur */}
             <TutorialSection onExploreCourses={() => setActiveTab('catalogue')} onOpenTuteur={handleOpenTutor} />
 
