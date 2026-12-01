@@ -1,3 +1,4 @@
+import { LessonAiEditor } from './LessonAiEditor';
 import { courseActivity } from '../../shared/operationalStats';
 import { TutorAdminSettings } from './TutorAdminSettings';
 import { AdminProfileHeader } from './AdminProfileHeader';
@@ -2044,6 +2045,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
                   <label className="block text-xs font-bold">Contenu de la leçon {index + 1}
                     <textarea rows={8} value={lesson.content} onChange={event => setEditingModule(previous => previous ? { ...previous, lessons: previous.lessons.map((item, i) => i === index ? { ...item, content: event.target.value } : item) } : previous)} className="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm font-normal dark:border-slate-700 dark:bg-slate-800" required />
                   </label>
+                  <LessonAiEditor key={editingModule.id + ':' + lesson.id} courseId={editingModule.id} title={lesson.title} content={lesson.content} legalRef={modForm.legalRef} onApply={content => setEditingModule(previous => previous ? { ...previous, lessons: previous.lessons.map((item, i) => i === index ? { ...item, content } : item) } : previous)} />
                 </div>)}
               </fieldset>}
               <div className="flex flex-wrap items-center justify-between gap-2">

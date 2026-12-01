@@ -1,3 +1,4 @@
+import { LessonAiEditor } from './LessonAiEditor';
 import { operationsApi, downloadOperation } from '../lib/operationsApi';
 import { learnerCourse, courseActivity, learner, teaches } from '../../shared/operationalStats';
 import { authenticatedFetch } from '../lib/adminApi';
@@ -2332,6 +2333,8 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                           className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs leading-relaxed"
                         />
                       </div>
+
+                      <LessonAiEditor key={(editingPublishedCourse?.id || 'draft') + ':' + lesson.id} courseId={editingPublishedCourse?.id} title={lesson.title} content={lesson.content} legalRef={newCourseLegalRef} onApply={content => setLessonsList(previous => previous.map((item, i) => i === idx ? { ...item, content } : item))} />
 
                       {/* Format de leçon — 7 formats : Vidéo / Audio / Animation / IA PPT / PDF / Visio / Texte */}
                       <div className="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-700">
