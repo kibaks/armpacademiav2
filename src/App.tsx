@@ -1,3 +1,4 @@
+import { verifiedLearningProfile } from './utils/verifiedLearningProfile';
 import { createActiveTutorWake } from './utils/activeTutorWake';
 import { EngineStartupNotice } from './components/EngineStartupNotice';
 import { prepareInitiationVideos, clearGeneratedInitiationVideos } from './utils/initiationVideoBackground';
@@ -414,11 +415,10 @@ export default function App() {
     }, Math.max(0, initiationDeadline.expiresAt - Date.now()) + 100);
     return () => window.clearTimeout(timer);
   }, [isAuthenticated, confirmedStage, initiationDeadline, storedProfile.id]);
-  const currentProfile: UserProfile = useMemo(() => ['super_admin', 'dfat_admin', 'formateur'].includes(storedProfile.role) ? storedProfile : {
-    ...storedProfile, placementScore: verifiedStage?.uid === storedProfile.id ? verifiedStage.placementScore ?? undefined : undefined, niveauValidation: confirmedStage,
-    level: confirmedStage === 'Initiation' ? 'Débutant' : confirmedStage === 'Approfondi' ? 'Intermédiaire' : 'Avancé',
-    levelKey: confirmedStage === 'Initiation' ? 'debutant' : confirmedStage === 'Approfondi' ? 'intermediaire' : 'avance'
-  }, [storedProfile, confirmedStage, verifiedStage]);
+  const currentProfile: UserProfile = useMemo(
+    () => verifiedLearningProfile(storedProfile, verifiedStage),
+    [storedProfile, verifiedStage]
+  );
   const onboarding = getLearnerOnboarding(currentProfile, courses);
   // Start in initiation on sign-in, without trapping subsequent portal/profile navigation.
   useEffect(() => {
