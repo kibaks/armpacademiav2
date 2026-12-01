@@ -50,7 +50,7 @@ export function AuthShowcase({ onClose }: { onClose?: () => void }) {
     <div className="auth-showcase__shade" />
     <header className="auth-showcase__header">
       <div className="auth-showcase__identity"><BookOpen size={25} strokeWidth={1.6} aria-hidden="true" /><div><strong>ACADEMIA</strong><span>LA FORMATION PAR L’ARMP RDC</span></div></div>
-      {onClose && <button type="button" className="auth-showcase__back" aria-label="Retour au portail" onClick={onClose}><ArrowLeft size={16} aria-hidden="true" /><span>Retour au portail</span></button>}
+      {onClose && <button type="button" className="auth-showcase__back" aria-label="Retour à l’accueil" onClick={onClose}><ArrowLeft size={16} aria-hidden="true" /><span>Retour à l’accueil</span></button>}
     </header>
     <div className="auth-showcase__bottom">
       <div className="auth-showcase__caption">

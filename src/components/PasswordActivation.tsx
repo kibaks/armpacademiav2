@@ -1,3 +1,4 @@
+import { returnToHomepage } from '../utils/returnToHomepage';
 import { useEffect, useState } from 'react';
 import { ArmpLogo } from './ArmpLogo';
 import { AuthShowcase } from './AuthShowcase';
@@ -25,9 +26,10 @@ export function PasswordActivation({ token, onComplete }: { token: string; onCom
     finally { setBusy(false); }
   };
   return <main className="auth-portal auth-portal--compact grid min-h-screen grid-cols-1 bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100 lg:h-screen lg:grid-cols-12 lg:overflow-hidden">
-    <AuthShowcase onClose={onComplete} />
+    <AuthShowcase onClose={returnToHomepage} />
     <section className="auth-portal__panel flex flex-col bg-white dark:bg-slate-950 lg:col-span-6 lg:overflow-y-auto" aria-labelledby="password-activation-title">
       <div className="auth-portal__content w-full space-y-5">
+          <button type="button" onClick={returnToHomepage} className="auth-portal__home"><ArrowLeft size={16} aria-hidden="true" />Retour à l’accueil</button>
         <header className="auth-portal__brand">
           <ArmpLogo size="lg" />
           <div className="auth-portal__brand-text"><strong>ACADEMIA</strong><span>Votre espace de formation</span></div>

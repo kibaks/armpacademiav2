@@ -1,3 +1,4 @@
+import { returnToHomepage } from '../utils/returnToHomepage';
 import { OtpInput } from './OtpInput';
 import { authenticatedFetch, prewarmTutor } from '../lib/adminApi';
 import React, { useState, useEffect, useRef } from 'react';
@@ -1614,7 +1615,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     }} className={`auth-portal ${isVisualAuth ? 'auth-portal--compact' : ''} ${mode === 'register' ? 'auth-portal--register' : ''} ${mode === 'login' ? 'auth-portal--login' : ''} ${mode === 'login' && (stepError || courseTitle) ? 'auth-portal--login-notice' : ''} fixed inset-0 z-50 w-full h-screen overflow-y-auto lg:overflow-hidden bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 grid grid-cols-1 lg:grid-cols-12 animate-in fade-in duration-200`}>
       {mode === 'login' && canClose && <button type="button" className="auth-login__close" aria-label="Retour au portail" onClick={onClose}><X size={18} aria-hidden="true" /></button>}
-      {isVisualAuth ? <AuthShowcase onClose={canClose ? onClose : undefined} /> : <div className="lg:col-span-6 lg:h-screen lg:overflow-y-auto bg-[#08244D] text-white border-b lg:border-b-0 lg:border-r border-slate-800 p-6 sm:p-8 xl:p-10">
+      {isVisualAuth ? <AuthShowcase onClose={returnToHomepage} /> : <div className="lg:col-span-6 lg:h-screen lg:overflow-y-auto bg-[#08244D] text-white border-b lg:border-b-0 lg:border-r border-slate-800 p-6 sm:p-8 xl:p-10">
         <AuthPortalLeftColumn
           mode={mode}
           allowAdmin={!!auth.currentUser && ['super_admin', 'dfat_admin'].includes(initialRole) && allProfiles?.[initialRole]?.id === auth.currentUser.uid}
@@ -1678,6 +1679,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       {/* Authentication and the existing registration workflow. */}
       <div className="auth-portal__panel lg:col-span-6 lg:h-screen lg:overflow-y-auto bg-white dark:bg-slate-950 p-6 sm:p-8 xl:p-10 flex flex-col justify-start">
         <div className="auth-portal__content w-full space-y-5">
+          <button type="button" onClick={returnToHomepage} className="auth-portal__home"><ArrowLeft size={16} aria-hidden="true" />Retour à l’accueil</button>
           {isVisualAuth ? <header className="auth-portal__brand">
             <ArmpLogo size="lg" />
             <div className="auth-portal__brand-text"><strong>ACADEMIA</strong><span>Votre espace de formation</span></div>

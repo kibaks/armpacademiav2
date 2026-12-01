@@ -314,3 +314,18 @@
   .auth-portal--login .auth-portal__content { gap: 8px; }
   .auth-portal--login .auth-login__form { gap: 8px; }
 }
+
+.auth-portal__home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #16467d;
+  cursor: pointer;
+}
+.auth-portal__home:hover { text-decoration: underline; }
+.auth-portal__home:focus-visible { outline: 2px solid #2563eb; outline-offset: 4px; border-radius: 4px; }
+.dark .auth-portal__home { color: #9ec5f7; }
