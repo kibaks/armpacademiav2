@@ -669,6 +669,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
     if (!title) return toast('⚠️ Intitulé du module requis');
     const seq = String(courses.length + 1).padStart(3, '0');
     const course: CourseModule = {
+      ...editingModule,
       id: editingModule?.id || `ADM-${Date.now().toString(36).toUpperCase()}`,
       code: editingModule?.code || `MDL-${seq}`,
       title,
@@ -2033,6 +2034,18 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
                   />
                 </label>
               </div>
+              {editingModule && <fieldset className="space-y-4 rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
+                <legend className="px-2 text-sm font-bold">Leçons du module publié</legend>
+                <p className="text-xs text-slate-500">Les modifications seront visibles après l’enregistrement. Les identifiants des leçons et les résultats des apprenants sont conservés.</p>
+                {editingModule.lessons.map((lesson, index) => <div key={lesson.id} className="space-y-2">
+                  <label className="block text-xs font-bold">Titre de la leçon {index + 1}
+                    <input value={lesson.title} onChange={event => setEditingModule(previous => previous ? { ...previous, lessons: previous.lessons.map((item, i) => i === index ? { ...item, title: event.target.value } : item) } : previous)} className="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm dark:border-slate-700 dark:bg-slate-800" required />
+                  </label>
+                  <label className="block text-xs font-bold">Contenu de la leçon {index + 1}
+                    <textarea rows={8} value={lesson.content} onChange={event => setEditingModule(previous => previous ? { ...previous, lessons: previous.lessons.map((item, i) => i === index ? { ...item, content: event.target.value } : item) } : previous)} className="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm font-normal dark:border-slate-700 dark:bg-slate-800" required />
+                  </label>
+                </div>)}
+              </fieldset>}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-[10px] text-slate-500">
                   Le module apparaît immédiatement dans le catalogue et dans les performances du formateur sélectionné.
@@ -2077,7 +2090,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
                       </span>
                       <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">{c.studentsCount} apprenants</span>
                       <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">★ {c.rating}</span>
-                      {c.id.startsWith('ADM-') && <><button disabled={busy} title="Modifier le module" onClick={() => { setEditingModule(c); setModForm({ title: c.title, category: c.category, level: c.level, duration: c.duration, trainerId: c.authorId || '', targetAudience: c.targetAudience, legalRef: c.legalRef, description: c.description }); setShowModuleForm(true); }} className="p-2 text-blue-600"><Pencil className="w-4 h-4" /></button><button disabled={busy} title="Supprimer le module" onClick={async () => { if (!onDeleteCourse || !window.confirm('Supprimer le module ' + c.title + ' ?')) return; setBusy(true); try { await onDeleteCourse(c.id); toast('Module supprimé.'); } catch (error) { toast(error instanceof Error ? error.message : 'Suppression impossible.'); } finally { setBusy(false); } }} className="p-2 text-red-600"><Trash2 className="w-4 h-4" /></button></>}
+                      {<><button disabled={busy} title="Modifier le module" onClick={() => { setEditingModule(c); setModForm({ title: c.title, category: c.category, level: c.level, duration: c.duration, trainerId: c.authorId || '', targetAudience: c.targetAudience, legalRef: c.legalRef, description: c.description }); setShowModuleForm(true); }} className="p-2 text-blue-600"><Pencil className="w-4 h-4" /></button>{c.id.startsWith('ADM-') && <button disabled={busy} title="Supprimer le module" onClick={async () => { if (!onDeleteCourse || !window.confirm('Supprimer le module ' + c.title + ' ?')) return; setBusy(true); try { await onDeleteCourse(c.id); toast('Module supprimé.'); } catch (error) { toast(error instanceof Error ? error.message : 'Suppression impossible.'); } finally { setBusy(false); } }} className="p-2 text-red-600"><Trash2 className="w-4 h-4" /></button>}</>}
                     </div>
                   </div>
                 );

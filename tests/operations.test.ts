@@ -57,3 +57,15 @@ test('forged profile certificate is insufficient to obtain an attestation PDF',a
  const p=records.get('users/stranger');records.set('users/stranger',{...p,certificates:[{courseId:c.id,source:'server-assessment',score:100,id:'FAKE'}]});
  assert.equal((await request(`/courses/${c.id}/document?kind=certificate`,'stranger')).status,404);
 });
+
+test('published initiation revisions are used for grading instead of the bundled quiz', async () => {
+ const module=buildCourseCatalog().find(module=>module.level==='Fondamental' && module.id!==c.id)!;
+ const previous=records.get('users/stranger');
+ records.set(`courses/${module.id}`,{...module,quiz:[{question:'Question révisée',options:['Oui','Non'],correctIndex:0,explanation:'Révision publiée'}]});
+ records.set('users/stranger',{...previous,completedLessonsByCourse:{[module.id]:module.lessons.map((_,i)=>i)}});
+ try {
+   const response=await request(`/courses/${module.id}/attempt`,'stranger',{answers:[0]});
+   assert.equal(response.status,200);
+   const result=await response.json();assert.equal(result.score,100);
+ } finally {records.delete(`courses/${module.id}`);records.set('users/stranger',previous);}
+});

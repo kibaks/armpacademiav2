@@ -331,7 +331,7 @@ export default function App() {
         if (courses) {
           const map = new Map<string, CourseModule>();
           COURSES_DATA.forEach(c => map.set(c.id, normalizeCourseToAnimation(c)));
-          courses.filter(c => !COURSES_DATA.some(official => official.id===c.id && official.level==='Fondamental')).forEach(c => map.set(c.id, normalizeCourseToAnimation(c)));
+          courses.forEach(c => map.set(c.id, normalizeCourseToAnimation(c)));
           setCourses(Array.from(map.values()));
         }
       } catch { if (active()) showToast('Chargement de la session ou des données indisponible. Réessayez.'); }

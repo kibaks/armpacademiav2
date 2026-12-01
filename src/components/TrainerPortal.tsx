@@ -323,6 +323,7 @@ L'intégralité du dossier (PPM, DAO, ANO DGCMP, PV d'ouverture, rapport d'éval
 
   const handleLoadGeneratedIntoEditor = () => {
     if (!aiGeneratedCourse) return;
+    setEditingPublishedCourse(null);
     setNewCourseCode(aiGeneratedCourse.code);
     setNewCourseTitle(aiGeneratedCourse.title);
     setNewCourseCategory(aiGeneratedCourse.category);
@@ -821,6 +822,21 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
     ]);
   };
 
+  const [editingPublishedCourse, setEditingPublishedCourse] = useState<CourseModule | null>(null);
+  const handleEditPublishedCourse = (course: CourseModule) => {
+    if (course.authorId !== currentProfile.id) return;
+    setEditingPublishedCourse(course);
+    setNewCourseCode(course.code); setNewCourseTitle(course.title);
+    setNewCourseCategory(course.category); setNewCourseLevel(course.level);
+    setNewCourseDuration(course.duration); setNewCourseLegalRef(course.legalRef);
+    setNewCourseDescription(course.description); setNewCourseCover(course.coverImage);
+    setSelectedAudiences(course.targetAudience);
+    setLessonsList(course.lessons.map(lesson => ({ ...lesson, keyArticles: lesson.keyArticles || [], format: (lesson.format || 'animation') as LessonFormat })));
+    setQuizList(course.quiz.map(question => ({ ...question })));
+    setAuthoringStep(1); setActiveTab('authoring');
+    setTrainerNotice('Modification du module publié : enregistrez pour appliquer vos changements.');
+  };
+
   // Submit and Publish New Course
   const handlePublishCourse = async () => {
     if (!newCourseTitle.trim()) {
@@ -829,8 +845,9 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
     }
 
     const createdCourse: CourseModule = {
-      id: newCourseCode,
-      code: newCourseCode,
+      ...editingPublishedCourse,
+      id: editingPublishedCourse?.id || newCourseCode,
+      code: editingPublishedCourse?.code || newCourseCode,
       title: newCourseTitle.trim(),
       category: newCourseCategory,
       targetAudience: selectedAudiences,
@@ -840,8 +857,8 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
       description: newCourseDescription || `Formation officielle conçue par ${currentProfile.name}, formatrice accréditée ARMP. Maîtrise des standards de passation et de conformité.`,
       coverImage: newCourseCover,
       chaptersCount: lessonsList.length,
-      rating: 0,
-      studentsCount: 0,
+      rating: editingPublishedCourse?.rating || 0,
+      studentsCount: editingPublishedCourse?.studentsCount || 0,
       requiresDfatApproval: false,
       trainerId: currentProfile.id,
       trainerName: currentProfile.name,
@@ -869,6 +886,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
       setTrainerNotice(error instanceof Error ? error.message : 'Publication impossible.');
       return;
     }
+    setEditingPublishedCourse(null);
     setActiveTab('courses');
     setAuthoringStep(1);
     setNewCourseTitle('');
@@ -1008,6 +1026,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                 </button>
                 <button
                   onClick={() => {
+                    setEditingPublishedCourse(null);
                     setActiveTab('authoring');
                     setAuthoringStep(1);
                   }}
@@ -1301,6 +1320,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
 
                 <button
                   onClick={() => {
+                    setEditingPublishedCourse(null);
                     setActiveTab('authoring');
                     setAuthoringStep(1);
                   }}
@@ -1332,7 +1352,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                     Parcourir le Catalogue DFAT
                   </button>
                   <button
-                    onClick={() => { setActiveTab('authoring'); setAuthoringStep(1); }}
+                    onClick={() => { setEditingPublishedCourse(null); setActiveTab('authoring'); setAuthoringStep(1); }}
                     className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                   >
                     Créer un nouveau module
@@ -1442,6 +1462,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                             <Video className="w-4 h-4" />
                           </button>
 
+                          {course.authorId === currentProfile.id && <button type="button" onClick={() => handleEditPublishedCourse(course)} className="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold flex items-center gap-1"><Edit3 className="w-3 h-3" />Modifier</button>}
                           <button
                             onClick={() => onOpenCoursePlayer(course)}
                             className="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center space-x-1 shadow-sm transition"
@@ -1966,6 +1987,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                       <input
                         type="text"
                         value={newCourseCode}
+                        disabled={!!editingPublishedCourse}
                         onChange={(e) => setNewCourseCode(e.target.value)}
                         placeholder="Ex: MOD-007"
                         className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono font-bold"
@@ -2688,7 +2710,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
                     className="px-8 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-xl transition flex items-center space-x-2"
                   >
                     <Save className="w-5 h-5" />
-                    <span>Publier officiellement la formation</span>
+                    <span>{editingPublishedCourse ? 'Enregistrer les modifications du module publié' : 'Publier officiellement la formation'}</span>
                   </button>
                 </div>
               </div>

@@ -15,7 +15,7 @@ export function createOperationsRouter(deps: { authenticate?: RequestHandler; db
   const db = () => deps.db || services().db;
   const wrap = (fn: (req: any, res: any) => Promise<any>): RequestHandler => (req, res, next) => { void fn(req, res).catch(next); };
   const profile = async (id: string) => { const s = await db().collection('users').doc(id).get(); if (!s.exists) throw fail(404, 'Profil introuvable.'); return { ...s.data(), id } as UserProfile; };
-  const catalog = async () => { const remote = await db().collection('courses').get(); const map = new Map(COURSES_DATA.map(c => [c.id, c])); remote.docs.forEach((d: any) => { if (!COURSES_DATA.some(c=>c.id===d.id && c.level==='Fondamental')) map.set(d.id, { ...d.data(), id: d.id }); }); return [...map.values()]; };
+  const catalog = async () => { const remote = await db().collection('courses').get(); const map = new Map(COURSES_DATA.map(c => [c.id, c])); remote.docs.forEach((d: any) => { map.set(d.id, { ...d.data(), id: d.id }); }); return [...map.values()]; };
   const course = async (id: string) => { if (!validId(id)) throw fail(400, 'Module invalide.'); const c = (await catalog()).find(c => c.id === id); if (!c) throw fail(404, 'Module introuvable.'); return c; };
   const staff = async (req: any, c?: CourseModule) => { const p = await profile(req.identity.uid); if (!privileged(p.role) && !(p.role === 'formateur' && (!c || teaches(p, c)))) throw fail(403, 'Module hors de votre périmètre de formation.'); return p; };
   const list = async (name: string) => (await db().collection(name).get()).docs.map((d: any) => ({ ...d.data(), id: d.id }));
