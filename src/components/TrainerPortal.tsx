@@ -907,7 +907,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
           </div>
 
           {/* Profile Identity — pleine largeur comme pour le profil */}
-          <div className="w-full px-4 sm:px-8 lg:px-12 pb-4 pt-0 relative">
+          <div className="w-full min-w-0 px-4 sm:px-6 lg:px-8 pb-4 pt-0 relative">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 -mt-14 sm:-mt-20 mb-4">
               <div className="flex flex-col sm:flex-row sm:items-end space-y-3 sm:space-y-0 sm:space-x-5">
                 <div className="relative group mx-auto sm:mx-0">
@@ -1077,7 +1077,7 @@ Commençons par examiner l'article 5 relatif aux quatre principes inviolables de
       {/* ========================================================================= */}
       {/* 2. BODY CONTENT — PLEINE LARGEUR COMME POUR LE PROFIL                     */}
       {/* ========================================================================= */}
-      <div className="w-full px-4 sm:px-8 lg:px-12 pt-8 pb-12">
+      <div className="w-full min-w-0 px-4 sm:px-6 lg:px-8 pt-8 pb-12">
         
         {/* ======================================================================= */}
         {/* TAB 1: TRAINER DASHBOARD OVERVIEW                                       */}

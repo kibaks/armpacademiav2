@@ -989,8 +989,8 @@ export default function App() {
       {/* Fil d'Ariane supprimé à la demande — Breadcrumbs retiré */}
 
       {/* Main Container Viewport */}
-      <main className="flex-1">
-        {isAuthenticated && onboarding.required && activeTab === 'initiation' && <div className="p-4 sm:p-6">
+      <main className="portal-frame portal-content flex-1">
+        {isAuthenticated && onboarding.required && activeTab === 'initiation' && <div className="px-4 sm:px-6 lg:px-8 py-6">
           <InitiationPathway modules={onboarding.modules} isRead={onboarding.isRead} ready={onboarding.readyForTest} expiresAt={initiationDeadline?.uid === currentProfile.id ? initiationDeadline.expiresAt : undefined} enforced={initiationDeadline?.uid === currentProfile.id && initiationDeadline.enforced} showHeader={false} onReturnPortal={() => setActiveTab('accueil')} onOpen={handleOpenCourse} onTest={handleOpenPlacement} onTutor={() => handleOpenTutor()} onLogout={handleLogout} />
         </div>}
 
@@ -1236,7 +1236,7 @@ export default function App() {
 
         {/* TAB 3: WORKFLOW CGPMP & DFAT VALIDATION (DEMANDER) — FULL WIDTH 2 COLONNES SANS ENTÊTE */}
         {(activeTab === 'demander' || activeTab === 'workflow' || activeTab === 'cgpmp-workflow') && (
-          <div className="w-full px-4 sm:px-6 lg:px-10 py-6">
+          <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
             <CgpmpWorkflowBoard
               requests={requests}
               courses={courses}

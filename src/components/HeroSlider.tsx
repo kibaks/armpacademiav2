@@ -122,9 +122,9 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
   const go = (dir: number) => setCurrent((p) => (p + dir + SLIDES.length) % SLIDES.length);
 
   return (
-    <div className="relative overflow-x-hidden select-none w-full max-w-[100vw]">
+    <div className="relative overflow-x-hidden select-none w-full max-w-full">
       {/* ===== SLIDER BLEU CIEL - RESPONSIVE MOBILE / TABLETTE / DESKTOP ===== */}
-      <div className="relative min-h-[590px] sm:min-h-[620px] lg:min-h-0 lg:h-[560px] xl:h-[580px] w-full max-w-[100vw] bg-sky-100 overflow-hidden">
+      <div className="relative min-h-[590px] sm:min-h-[620px] lg:min-h-0 lg:h-[560px] xl:h-[580px] w-full max-w-full bg-sky-100 overflow-hidden">
         <AnimatePresence mode="wait">
           <motion.div
             key={active.id}

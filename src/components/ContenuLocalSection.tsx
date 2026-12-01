@@ -11,7 +11,7 @@ export const ContenuLocalSection: React.FC<{
   return (
     <div className="bg-white dark:bg-black text-zinc-900 dark:text-white border-t border-zinc-100 dark:border-zinc-900">
       {/* ===== Header ===== */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-8 pt-14 sm:pt-20 pb-8 text-center">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-8 text-center">
         <p className="text-[11px] font-bold tracking-[0.2em] text-[#bf4800] uppercase">Contenu Local • Loi 17/001 • ARSP • Loi 10/010</p>
         <h2 className="mt-3 text-4xl sm:text-5xl lg:text-[52px] font-semibold tracking-[-0.04em] leading-[0.95] text-zinc-900 dark:text-white">
           Le contenu local,<br />
@@ -41,7 +41,7 @@ export const ContenuLocalSection: React.FC<{
       </section>
 
       {/* ===== Stats ===== */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
           {[
             { k: '51%', l1: 'Capital détenu', l2: 'par des Congolais', sub: 'Loi 17/001 • ARSP' },
@@ -62,7 +62,7 @@ export const ContenuLocalSection: React.FC<{
       </section>
 
       {/* ===== 3 Piliers ===== */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-8 mt-10">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Pilier 1 */}
           <div className="rounded-[24px] bg-[#0C3B7C] text-white p-7 sm:p-8 flex flex-col overflow-hidden relative">
@@ -162,7 +162,7 @@ export const ContenuLocalSection: React.FC<{
       </section>
 
       {/* ===== Parcours PME ===== */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-8 mt-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
         <div className="rounded-[28px] bg-[#fbfbfd] dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 p-6 sm:p-8 lg:p-10">
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
             <div className="max-w-xl">
@@ -244,7 +244,7 @@ export const ContenuLocalSection: React.FC<{
       </section>
 
       {/* ===== Comptes Démo PME & Sous-Traitants (Accès direct aux formations PME) ===== */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-8 mt-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
         <div className="rounded-[28px] bg-gradient-to-br from-emerald-950 via-teal-950 to-slate-950 text-white border border-emerald-800/50 p-6 sm:p-8 lg:p-10 shadow-xl">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
             <div>
@@ -323,7 +323,7 @@ export const ContenuLocalSection: React.FC<{
       </section>
 
       {/* ===== Note ARSP ===== */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-8 mt-6 pb-12 sm:pb-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 pb-12 sm:pb-16">
         <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 p-5 sm:p-6 flex gap-4">
           <div className="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center shrink-0">
             <ShieldCheck className="w-4 h-4 text-white" />

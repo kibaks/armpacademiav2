@@ -997,7 +997,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
         </div>
 
         {/* Profile Identity Details (Facebook Avatar Overlap — Full Width) */}
-        <div className="w-full px-4 sm:px-8 lg:px-12 pb-4 pt-0 relative">
+        <div className="w-full min-w-0 px-4 sm:px-6 lg:px-8 pb-4 pt-0 relative">
           <div className="w-full flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6 -mt-14 sm:-mt-20 mb-4">
             
             {/* Left Avatar & Identity */}
@@ -1294,7 +1294,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       {/* ========================================================================= */}
       {/* 3. TAB CONTENT VIEWS                                                      */}
       {/* ========================================================================= */}
-      <div className="w-full px-4 sm:px-8 lg:px-12">
+      <div className="w-full min-w-0 px-4 sm:px-6 lg:px-8">
 
       {/* ------------------------------------------------------------------------- */}
       {/* ONGLET 0: SUIVI (TABLEAU DE BORD, GRAPHIQUES & STATISTIQUES D'APPRENTISSAGE) */}

@@ -38,7 +38,7 @@ export const TutorialSection: React.FC<{ onExploreCourses: () => void; onOpenTut
   return (
     <div className="bg-[#fbfbfd] dark:bg-black text-zinc-900 dark:text-white">
       {/* ==================== SECTION 1 : MACBOOK CENTRÉ — GRANDE CAPTURE ==================== */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-8 pt-16 sm:pt-24 pb-10 sm:pb-14 text-center overflow-hidden">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 pb-10 sm:pb-14 text-center overflow-hidden">
         <p className="text-[11px] font-bold tracking-[0.18em] text-[#bf4800] uppercase">ACADEMIA ITECH • ARMP RDC • Loi n° 10/010</p>
         <h2 className="mt-3 text-4xl sm:text-5xl lg:text-[56px] font-semibold tracking-[-0.04em] leading-[0.95] text-zinc-900 dark:text-white">
           Devenir Expert<br />dans la commande<br />
@@ -121,7 +121,7 @@ export const TutorialSection: React.FC<{ onExploreCourses: () => void; onOpenTut
       </section>
 
       {/* ==================== SECTION 2 : TÉLÉPHONE 3D + TUTO STEP-BY-STEP ==================== */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-8 pb-12 sm:pb-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16">
         <div className="rounded-[28px] sm:rounded-[32px] bg-[#f5f5f7] dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 overflow-hidden">
           <div className="grid lg:grid-cols-[460px_1fr] xl:grid-cols-[500px_1fr] gap-0">
             {/* — Colonne téléphone — */}

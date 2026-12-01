@@ -56,3 +56,17 @@ html, body {
   }
 }
 
+
+/* The navigation and every portal view share the same 80rem frame. */
+.portal-frame {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 80rem;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.portal-content > * {
+  min-width: 0;
+  max-width: 100%;
+}
