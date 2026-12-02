@@ -5,6 +5,14 @@
   "installCommand": "npm install --legacy-peer-deps",
   "rewrites": [
     {
+      "source": "/confidentialite",
+      "destination": "/confidentialite.html"
+    },
+    {
+      "source": "/confidentialite.html",
+      "destination": "/confidentialite.html"
+    },
+    {
       "source": "/api/:path*",
       "destination": "/api"
     },

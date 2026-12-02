@@ -194,6 +194,12 @@ export const Footer: React.FC<FooterProps> = ({
 
       </div>
 
+      <div className="max-w-7xl mx-auto px-4 pb-4 text-center">
+        <a href="/confidentialite" className="underline underline-offset-4 hover:text-emerald-600">Politique de confidentialité</a>
+        <span className="mx-3" aria-hidden="true">·</span>
+        <a href="/confidentialite#suppression" className="underline underline-offset-4 hover:text-emerald-600">Suppression des données</a>
+      </div>
+
       {/* Bottom Legal Notice */}
       <div className={`border-t py-4 px-4 sm:px-6 lg:px-8 text-center text-[11px] ${
         isDarkMode 
