@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { authenticatedFetch } from '../lib/adminApi';
 import type { UserProfile } from '../types';
+import { readWhatsAppResponse } from '../utils/whatsappResponse';
 type Status={configured:boolean;linked:boolean;number:string|null;notifications:boolean;notificationReady:boolean};
 async function whatsappApi(path:string,body?:unknown) {
   const response=await authenticatedFetch('/api/whatsapp'+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const data=await response.json();if(!response.ok)throw new Error(data.error || 'WhatsApp est indisponible.');return data;
+  return readWhatsAppResponse(response);
 }
 export function WhatsAppConnection({uid}:{uid:string}) {
   const [status,setStatus]=useState<Status|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[link,setLink]=useState<{url:string;expiresAt:number}|null>(null);
@@ -16,7 +17,7 @@ export function WhatsAppConnection({uid}:{uid:string}) {
     {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
     <p role="status" className="text-sm font-bold">{!status?'Vérification de la liaison…':!status.configured?'Le service WhatsApp attend sa configuration par l’administrateur.':status.linked?`Numéro lié : ${status.number}`:'Votre compte n’est pas encore lié à WhatsApp.'}</p>
     <div className="flex flex-wrap gap-3">
-      {status?.configured && !status.linked && <button type="button" disabled={busy} onClick={()=>void action(async()=>setLink(await whatsappApi('/link')))} className="min-h-11 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">Lier mon WhatsApp</button>}
+      {status?.configured && !status.linked && <button type="button" disabled={busy} onClick={()=>void action(async()=>setLink(await whatsappApi('/link',{})))} className="min-h-11 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">Lier mon WhatsApp</button>}
       <button type="button" disabled={busy} onClick={()=>void action(async()=>{setStatus(await whatsappApi('/status'));setLink(null);})} className="min-h-11 rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold">Vérifier ma liaison</button>
       {status?.linked && <button type="button" disabled={busy} onClick={()=>{if(window.confirm('Dissocier ce compte Academia de WhatsApp ?'))void action(async()=>{await whatsappApi('/unlink',{});setStatus(await whatsappApi('/status'));setLink(null);});}} className="min-h-11 px-4 py-2 text-sm font-bold text-red-700">Dissocier WhatsApp</button>}
     </div>
