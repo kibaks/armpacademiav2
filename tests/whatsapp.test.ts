@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash,createHmac} from 'node:crypto';
 import express from 'express';
 import {createWhatsAppRouter} from '../backend/whatsapp';
+import {readInitiationAccess} from '../backend/initiationAccess';
 import {whatsappConfig,verifyWhatsAppSignature,sendWhatsAppText} from '../backend/whatsappCloud';
 const env={WHATSAPP_ENABLED:'true',WHATSAPP_ACCESS_TOKEN:'test-only-not-a-real-token',WHATSAPP_APP_SECRET:'test-only-secret',WHATSAPP_VERIFY_TOKEN:'test-verify',WHATSAPP_PHONE_NUMBER_ID:'1315098125015105',WHATSAPP_ACCOUNT_ID:'904569302375738',WHATSAPP_BUSINESS_NUMBER:'243902288868',WHATSAPP_NOTIFICATION_TEMPLATE:'academia_notification'};
 test('configuration, raw webhook signature and reply window fail closed',async()=>{
@@ -14,10 +15,10 @@ test('configuration, raw webhook signature and reply window fail closed',async()
  assert.throws(()=>sendWhatsAppText('243810000000','test',Date.now()-25*3600000,env),/WHATSAPP_REPLY_WINDOW/);
 });
 test('verified linking, message deduplication, opt-in and administrator notification scopes',async()=>{
- const records=new Map<string,any>([['users/alice',{role:'particulier'}],['users/bob',{role:'particulier'}]]);let calls=0,generations=0;const background:Promise<unknown>[]=[];
+ const records=new Map<string,any>([['users/alice',{role:'particulier'}],['users/bob',{role:'particulier'}]]);let calls=0,generations=0,accessExpired=false;const background:Promise<unknown>[]=[];
  const ref=(name:string,id:string)=>{const key=name+'/'+id;return {key,get:async()=>({exists:records.has(key),data:()=>structuredClone(records.get(key))}),set:async(value:any)=>records.set(key,structuredClone(value)),update:async(value:any)=>records.set(key,{...records.get(key),...value}),delete:async()=>records.delete(key)};};
  const db={collection:(name:string)=>({doc:(id:string)=>ref(name,id)}),runTransaction:async(fn:any)=>fn({get:(r:any)=>r.get(),set:(r:any,v:any)=>r.set(v),update:(r:any,v:any)=>r.update(v),delete:(r:any)=>r.delete()})};
- const app=express();app.use('/api/whatsapp',createWhatsAppRouter({db,env,authenticate:(req:any,res,next)=>{const uid=req.get('X-User');if(!uid)return void res.sendStatus(401);req.identity={uid,role:uid==='admin'?'super_admin':'particulier'};next();},fetcher:async(url,options)=>{calls++;assert.match(String(url),/^https:\/\/graph.facebook.com\/v25.0\/1315098125015105\/messages$/);assert.ok(!String(options?.body).includes(env.WHATSAPP_ACCESS_TOKEN));return Response.json({messages:[{id:'sent-'+calls}]});},generate:async()=>{generations++;return 'La commission examine les offres selon les critères annoncés.';},background:work=>background.push(work)}));
+ const app=express();app.use('/api/whatsapp',createWhatsAppRouter({db,env,readAccess:async identity=>['super_admin','dfat_admin','formateur'].includes(identity.role || '')?readInitiationAccess(identity):({required:true,expired:accessExpired,expiresAt:null,stage:undefined}),authenticate:(req:any,res,next)=>{const uid=req.get('X-User');if(!uid)return void res.sendStatus(401);req.identity={uid,role:uid==='admin'?'super_admin':'particulier'};next();},fetcher:async(url,options)=>{calls++;assert.match(String(url),/^https:\/\/graph.facebook.com\/v25.0\/1315098125015105\/messages$/);assert.ok(!String(options?.body).includes(env.WHATSAPP_ACCESS_TOKEN));return Response.json({messages:[{id:'sent-'+calls}]});},generate:async()=>{generations++;return 'La commission examine les offres selon les critères annoncés.';},background:work=>background.push(work)}));
  const server=app.listen(0,'127.0.0.1');await new Promise<void>(resolve=>server.once('listening',resolve));const url=`http://127.0.0.1:${(server.address() as any).port}/api/whatsapp`;
  const request=(path:string,uid?:string,body?:unknown)=>fetch(url+path,{method:body===undefined?'GET':'POST',headers:{...(uid?{'X-User':uid}:{}),'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});
  const webhook=async(id:string,text:string,account=env.WHATSAPP_ACCOUNT_ID)=>{const body=JSON.stringify({object:'whatsapp_business_account',entry:[{id:account,changes:[{field:'messages',value:{metadata:{phone_number_id:env.WHATSAPP_PHONE_NUMBER_ID},messages:[{id,from:'243810000000',type:'text',text:{body:text},timestamp:Math.floor(Date.now()/1000)}]}}]}]});return fetch(url+'/webhook',{method:'POST',headers:{'Content-Type':'application/json','X-Hub-Signature-256':'sha256='+createHmac('sha256',env.WHATSAPP_APP_SECRET).update(body).digest('hex')},body});};
@@ -43,6 +44,15 @@ test('verified linking, message deduplication, opt-in and administrator notifica
   assert.equal((await request('/notify','admin',note)).status,409);
   const before=calls;await webhook('wrong-account','Question', '999999999999999');await drain();assert.equal(calls,before);
   await webhook('question','Explique la commission qui analyse les offres');await drain();assert.equal(generations,1);assert.equal(calls,before+1);
+  records.set('users/alice',{role:'super_admin'});
+  records.set('authAccounts/alice',{role:'super_admin',initiationComplete:false,initiationExpiresAt:Date.now()-86400000});
+  await webhook('admin-legacy-deadline','Explique la commission qui analyse les offres');await drain();assert.equal(generations,2,'The real website access policy exempts staff from old initiation deadlines');
+  records.set('users/alice',{role:'particulier'});records.set('authAccounts/alice',{role:'particulier'});accessExpired=true;
+  await webhook('expired-learner','Explique la commission');await drain();assert.equal(generations,2,'Expired learners remain blocked');
+  accessExpired=false;
+  await webhook('renewed-learner','Explique la commission');await drain();assert.equal(generations,3,'Renewed learners resume without relinking WhatsApp');
+  records.set('authAccounts/alice',{disabled:true});
+  await webhook('disabled-user','Explique la commission');await drain();assert.equal(generations,3,'Disabled accounts remain blocked');
   await webhook('stop','STOP');await drain();assert.equal((await(await request('/status','alice')).json()).notifications,false);
   await request('/unlink','alice',{});assert.equal((await(await request('/status','alice')).json()).linked,false);
   const current=calls;await webhook('after-unlink','bonjour');await drain();assert.equal(calls,current);

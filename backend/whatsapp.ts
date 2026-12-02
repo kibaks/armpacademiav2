@@ -3,13 +3,14 @@ import { createHash, randomBytes } from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import { authenticate } from './admin.js';
 import { authenticationDb } from './authStore.js';
+import { readInitiationAccess } from './initiationAccess.js';
 import { generateQwenTutor } from './qwenTutor.js';
 import { quickTutorReply } from '../shared/tutorQuestion.js';
 import knowledge from '../shared/initiationKnowledge.json' with { type: 'json' };
 import { whatsappConfig, whatsappMessages, verifyWhatsAppSignature, sameSecret, sendWhatsAppText, sendWhatsApp, type WhatsAppText } from './whatsappCloud.js';
 const hash=(value:string)=>createHash('sha256').update(value).digest('hex');
 const fail=(status:number,error:string)=>Object.assign(new Error(error),{status});
-export function createWhatsAppRouter(deps:{db?:any;authenticate?:RequestHandler;env?:NodeJS.ProcessEnv;generate?:typeof generateQwenTutor;fetcher?:typeof fetch;background?:(work:Promise<unknown>)=>void}={}) {
+export function createWhatsAppRouter(deps:{db?:any;authenticate?:RequestHandler;env?:NodeJS.ProcessEnv;generate?:typeof generateQwenTutor;fetcher?:typeof fetch;background?:(work:Promise<unknown>)=>void;readAccess?:typeof readInitiationAccess}={}) {
   const router=Router(), env=()=>deps.env || process.env, db=()=>deps.db || authenticationDb();
   const wrap=(fn:(req:any,res:any)=>Promise<any>):RequestHandler=>(req,res,next)=>{void fn(req,res).catch(next);};
   const background=(work:Promise<unknown>)=>{const safe=work.catch(()=>console.error('[WhatsApp] background processing unavailable'));if(deps.background)deps.background(safe);else if(process.env.VERCEL)waitUntil(safe);else void safe;};
@@ -39,8 +40,9 @@ export function createWhatsAppRouter(deps:{db?:any;authenticate?:RequestHandler;
         if(!link || link.waId!==message.from){await event.update({state:'ignored',completedAt:Date.now()});return;}
         else {
           const p=(await db().collection('users').doc(owner.uid).get()).data(),account=(await db().collection('authAccounts').doc(owner.uid).get()).data();
-          if(!p || p.disabled || account?.disabled || (account?.initiationComplete!==true && account?.initiationExpiresAt && account.initiationExpiresAt<Date.now()) || (account?.demoExpiresAt && account.demoExpiresAt<Date.now())) {await respond('Votre accès doit être vérifié. Reconnectez-vous à Academia pour renouveler votre accès.');}
-          else if(/^STOP$/i.test(message.text)) {await db().collection('whatsappLinks').doc(owner.uid).update({notifications:false});await respond('Les notifications WhatsApp sont désactivées.');}
+          if(/^STOP$/i.test(message.text)) {await db().collection('whatsappLinks').doc(owner.uid).update({notifications:false});await respond('Les notifications WhatsApp sont désactivées.');}
+          else if(!p || p.disabled || account?.disabled || (account?.demoExpiresAt && account.demoExpiresAt<Date.now())) {await respond('Votre accès doit être vérifié. Reconnectez-vous à Academia pour renouveler votre accès.');}
+          else if((await (deps.readAccess || readInitiationAccess)({uid:owner.uid,role:account?.role || p.role})).expired) {await respond('Votre période d’initiation est terminée. Reconnectez-vous à Academia pour valider son renouvellement.');}
           else {
             const minute=db().collection('whatsappEvents').doc('rate-'+hash(owner.uid+':'+Math.floor(Date.now()/60000)));
             const allowed=await db().runTransaction(async(tx:any)=>{const n=(await tx.get(minute)).data()?.count || 0;if(n>=5)return false;tx.set(minute,{count:n+1,at:Date.now()});return true;});
