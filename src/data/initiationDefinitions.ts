@@ -5,7 +5,7 @@ export const INITIATION_DEFINITIONS = [
   [
     [
       "Marché public",
-      "Le marché public est un engagement écrit : une entreprise réalise des travaux, livre des biens ou fournit une prestation en échange d’un prix, pour une autorité contractante qui apporte un financement ou une garantie financière.",
+      "Le marché public est un contrat écrit conclu entre deux parties : une entreprise réalise des travaux, livre des biens ou fournit une prestation en échange d’un prix, pour une autorité contractante qui apporte un financement ou une garantie financière.",
       "Loi n° 10/010 · article 5"
     ],
     [

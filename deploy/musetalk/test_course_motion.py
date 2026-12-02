@@ -5,7 +5,7 @@ from pathlib import Path
 from course_motion import read_story, frame, fitted_text, compose, assemble, pictogram_kind, animated_illustration
 from PIL import Image, ImageDraw
 
-STORY={'title':'Définir le besoin','chapter':'Un achat au service des citoyens','sceneIndex':0,'sceneCount':2,'terms':['Besoin','Usage','Caractéristiques'],'cues':[{'text':'Décrivez ce qui est nécessaire, sans imposer une marque.','start':0,'phase':'explanation'},{'text':'Vérifiez les caractéristiques utiles avant la consultation.','start':.7,'phase':'rule'}],'legalRef':'Extrait pédagogique du cours','music':False}
+STORY={'title':'Définir le besoin','chapter':'Un contrat conclu entre deux parties','sceneIndex':0,'sceneCount':2,'terms':['Besoin','Usage','Caractéristiques'],'cues':[{'text':'Décrivez ce qui est nécessaire, sans imposer une marque.','start':0,'phase':'explanation'},{'text':'Vérifiez les caractéristiques utiles avant la consultation.','start':.7,'phase':'rule'}],'legalRef':'Extrait pédagogique du cours','music':False}
 class MotionTests(unittest.TestCase):
  def test_source_captions_and_motion_are_preserved(self):
   story=read_story(STORY)
