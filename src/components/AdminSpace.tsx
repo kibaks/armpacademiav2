@@ -6,7 +6,7 @@ import { AdminPagination } from './AdminPagination';
 import { downloadAdminCsv } from '../utils/adminExport';
 import { adminApi, authenticatedFetch } from '../lib/adminApi';
 import { SkeletonLoader } from './SkeletonLoader';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   ShieldCheck,
   Download,
@@ -193,6 +193,23 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
   // ---------- Modules de formation (ajout super admin) ----------
   const [editingModule, setEditingModule] = useState<CourseModule | null>(null);
   const [showModuleForm, setShowModuleForm] = useState(false);
+  const [openModuleAi, setOpenModuleAi] = useState(false);
+  const moduleEditorRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!showModuleForm || !editingModule) return;
+    const frame = requestAnimationFrame(() => {
+      const target = openModuleAi ? moduleEditorRef.current?.querySelector<HTMLElement>('[data-lesson-ai]') : moduleEditorRef.current;
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [showModuleForm, editingModule?.id, openModuleAi]);
+  const openPublishedEditor = (module: CourseModule, withAi = false) => {
+    setOpenModuleAi(withAi);
+    setEditingModule(module);
+    setModForm({ title: module.title, category: module.category, level: module.level, duration: module.duration, trainerId: module.authorId || '', targetAudience: module.targetAudience, legalRef: module.legalRef, description: module.description });
+    setShowModuleForm(true);
+  };
+
   const [modForm, setModForm] = useState({
     title: '',
     category: 'Passation' as CourseModule['category'],
@@ -1958,7 +1975,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
           </div>
 
           {showModuleForm && (
-            <form onSubmit={handleAddModule} className="p-4 rounded-2xl border border-blue-200 dark:border-blue-900 bg-blue-50/50 dark:bg-blue-950/30 space-y-3">
+            <form ref={moduleEditorRef} onSubmit={handleAddModule} className="p-4 rounded-2xl border border-blue-200 dark:border-blue-900 bg-blue-50/50 dark:bg-blue-950/30 space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <label className="space-y-1 sm:col-span-2">
                   <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">Intitulé *</span>
@@ -2045,7 +2062,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
                   <label className="block text-xs font-bold">Contenu de la leçon {index + 1}
                     <textarea rows={8} value={lesson.content} onChange={event => setEditingModule(previous => previous ? { ...previous, lessons: previous.lessons.map((item, i) => i === index ? { ...item, content: event.target.value } : item) } : previous)} className="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm font-normal dark:border-slate-700 dark:bg-slate-800" required />
                   </label>
-                  <LessonAiEditor key={editingModule.id + ':' + lesson.id} courseId={editingModule.id} title={lesson.title} content={lesson.content} legalRef={modForm.legalRef} onApply={content => setEditingModule(previous => previous ? { ...previous, lessons: previous.lessons.map((item, i) => i === index ? { ...item, content } : item) } : previous)} />
+                  <LessonAiEditor key={editingModule.id + ':' + lesson.id + ':' + openModuleAi} autoOpen={openModuleAi && index === 0} courseId={editingModule.id} title={lesson.title} content={lesson.content} legalRef={modForm.legalRef} onApply={content => setEditingModule(previous => previous ? { ...previous, lessons: previous.lessons.map((item, i) => i === index ? { ...item, content } : item) } : previous)} />
                 </div>)}
               </fieldset>}
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2092,7 +2109,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
                       </span>
                       <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">{c.studentsCount} apprenants</span>
                       <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">★ {c.rating}</span>
-                      {<><button disabled={busy} title="Modifier le module" onClick={() => { setEditingModule(c); setModForm({ title: c.title, category: c.category, level: c.level, duration: c.duration, trainerId: c.authorId || '', targetAudience: c.targetAudience, legalRef: c.legalRef, description: c.description }); setShowModuleForm(true); }} className="p-2 text-blue-600"><Pencil className="w-4 h-4" /></button>{c.id.startsWith('ADM-') && <button disabled={busy} title="Supprimer le module" onClick={async () => { if (!onDeleteCourse || !window.confirm('Supprimer le module ' + c.title + ' ?')) return; setBusy(true); try { await onDeleteCourse(c.id); toast('Module supprimé.'); } catch (error) { toast(error instanceof Error ? error.message : 'Suppression impossible.'); } finally { setBusy(false); } }} className="p-2 text-red-600"><Trash2 className="w-4 h-4" /></button>}</>}
+                      {<><button type="button" disabled={busy || !c.lessons.length} onClick={() => openPublishedEditor(c, true)} className="min-h-11 rounded-xl bg-blue-800 px-3 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50">Modifier avec l’IA</button><button disabled={busy} title="Modifier le module" onClick={() => openPublishedEditor(c)} className="p-2 text-blue-600"><Pencil className="w-4 h-4" /></button>{c.id.startsWith('ADM-') && <button disabled={busy} title="Supprimer le module" onClick={async () => { if (!onDeleteCourse || !window.confirm('Supprimer le module ' + c.title + ' ?')) return; setBusy(true); try { await onDeleteCourse(c.id); toast('Module supprimé.'); } catch (error) { toast(error instanceof Error ? error.message : 'Suppression impossible.'); } finally { setBusy(false); } }} className="p-2 text-red-600"><Trash2 className="w-4 h-4" /></button>}</>}
                     </div>
                   </div>
                 );

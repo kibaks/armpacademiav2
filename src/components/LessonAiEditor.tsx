@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { authenticatedFetch } from '../lib/adminApi';
 
-export function LessonAiEditor({ courseId, title, content, legalRef, onApply }: {
-  courseId?: string; title: string; content: string; legalRef: string; onApply: (content: string) => void;
+export function LessonAiEditor({ courseId, title, content, legalRef, onApply, autoOpen = false }: {
+  courseId?: string; title: string; content: string; legalRef: string; autoOpen?: boolean; onApply: (content: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(autoOpen);
   const [instruction, setInstruction] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -23,7 +23,7 @@ export function LessonAiEditor({ courseId, title, content, legalRef, onApply }: 
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'Le moteur est indisponible. Réessayez.'); }
     finally { setBusy(false); }
   }
-  return <div className="space-y-3 rounded-xl border border-blue-200 bg-blue-50/50 p-3 dark:border-blue-900 dark:bg-blue-950/30">
+  return <div data-lesson-ai className="space-y-3 rounded-xl border border-blue-200 bg-blue-50/50 p-3 dark:border-blue-900 dark:bg-blue-950/30">
     <button type="button" aria-expanded={open} onClick={() => setOpen(value => !value)} className="min-h-11 text-sm font-bold text-blue-800 dark:text-blue-200">Modifier avec l’IA</button>
     {open && <div className="space-y-3">
       <label className="block text-xs font-bold">Consigne de modification
