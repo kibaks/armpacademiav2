@@ -1,3 +1,4 @@
+import { createWhatsAppRouter } from './whatsapp.js';
 import { createInitiationVideoPlansRouter } from './initiationVideoPlans.js';
 import { retrieveProcurementKnowledge } from './procurementKnowledge.js';
 import { procurementDefinition } from './procurementDefinitions.js';
@@ -55,6 +56,7 @@ try {
 
 const app = express();
 app.set('trust proxy', 1);
+app.use('/api/whatsapp', createWhatsAppRouter());
 app.use(express.json({ limit: '10mb' }));
 
 // Ensure compatibility with both Vercel rewrites (/api/...) and direct route requests

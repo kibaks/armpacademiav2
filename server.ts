@@ -1,3 +1,4 @@
+import { createWhatsAppRouter } from './backend/whatsapp.js';
 import { retrieveProcurementKnowledge } from './backend/procurementKnowledge.js';
 import { procurementDefinition } from './backend/procurementDefinitions.js';
 import { tutorRetrievalQuery, quickTutorReply } from './shared/tutorQuestion.js';
@@ -71,6 +72,7 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = 3000;
 
+app.use('/api/whatsapp', createWhatsAppRouter());
 app.use(express.json({ limit: '25mb' }));
 app.disable('x-powered-by');
 app.use('/api/engine-gateway', createEngineGatewayRouter());

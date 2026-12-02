@@ -1,3 +1,4 @@
+import { WhatsAppNotifications } from './WhatsAppConnection';
 import { LessonAiEditor } from './LessonAiEditor';
 import { courseActivity } from '../../shared/operationalStats';
 import { TutorAdminSettings } from './TutorAdminSettings';
@@ -845,6 +846,7 @@ export const AdminSpace: React.FC<AdminSpaceProps> = ({
 
       {section === 'tuteur' && currentProfile.role === 'super_admin' && <TutorAdminSettings />}
 
+      {section === 'systeme' && <WhatsAppNotifications profiles={accounts} />}
       {(section === 'audit' || section === 'systeme') && <section className="rounded-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-4">
         <h3 className="font-bold">{section === 'audit' ? 'Journal des actions administratives' : 'État des services'}</h3>
         {section === 'audit' && <div className="flex flex-wrap gap-2"><input aria-label="Rechercher dans le journal" value={auditSearch} onChange={e => setAuditSearch(e.target.value)} placeholder="Action, auteur ou cible…" className="min-h-11 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-800" /><select aria-label="Filtrer les actions" value={auditAction} onChange={e => setAuditAction(e.target.value)} className="rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-800"><option value="tous">Toutes les actions</option>{Array.from(new Set(auditEntries.map(e => e.action as string))).sort().map(a => <option key={a} value={a}>{a}</option>)}</select><button disabled={panelLoading || !!panelError || !filteredAudit.length} onClick={() => downloadAdminCsv('journal-armp.csv', [['Date', 'Action', 'Auteur', 'Cible'], ...filteredAudit.map(e => [e.date, e.action, e.actor, e.target])])} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-3 text-xs font-bold disabled:opacity-50 dark:border-slate-700"><Download className="h-4 w-4" />Exporter CSV</button></div>}

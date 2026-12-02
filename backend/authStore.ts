@@ -6,7 +6,7 @@ import { services } from './services.js';
 
 // These records have one authority once Postgres is configured. Never fall back
 // to Firestore after a Postgres failure (that would resurrect revoked sessions).
-const namespaces = new Set(['authAccounts','authSessions','mfaChallenges','mfaSessions','passwordResets','authRateLimits','users','authLearningStage']);
+const namespaces = new Set(['authAccounts','authSessions','mfaChallenges','mfaSessions','passwordResets','authRateLimits','users','authLearningStage','whatsappLinks','whatsappCodes','whatsappEvents']);
 const imported = new Set(['authAccounts','users']);
 const snapshot = (ref:any, data:any) => ({id:ref.id,ref,exists:data!==undefined,data:()=>data===undefined?undefined:structuredClone(data)});
 export const postgresAuthConfigured = () => Boolean(process.env.AUTH_DATABASE_URL);

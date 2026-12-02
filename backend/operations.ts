@@ -1,3 +1,4 @@
+import { whatsappConfig } from './whatsappCloud.js';
 import { Router, type RequestHandler } from 'express';
 import { createHash, randomUUID } from 'node:crypto';
 import { authenticate, services } from './admin.js';
@@ -155,7 +156,7 @@ export function createOperationsRouter(deps: { authenticate?: RequestHandler; db
     const d=LEGAL_DOCS.find(d=>d.id===req.params.id); if(!d) throw fail(404,'Document introuvable.');
     const {default:PDFDocument}=await import('pdfkit'); const pdf=new PDFDocument({margin:48}); res.type('application/pdf').set('Content-Disposition',`attachment; filename="extraits-${d.id}.pdf"`); pdf.pipe(res); pdf.fontSize(20).text(d.title).moveDown().fontSize(11).text('Extraits pédagogiques indexés dans Academia — ne remplace pas le texte officiel intégral.').moveDown().text(d.summary || ''); (d.articles || []).forEach(a=>pdf.moveDown().fontSize(14).text(`${a.number} — ${a.title}`).fontSize(11).text(a.content)); pdf.end();
   }));
-  router.get('/capabilities',(_req,res)=>res.json({whatsappDelivery:false,smsDelivery:false,webPush:false,voiceInput:true,certificate:'pedagogical',offline:'downloaded-documents'}));
+  router.get('/capabilities',(_req,res)=>res.json({whatsappDelivery:!!whatsappConfig() && !!process.env.WHATSAPP_NOTIFICATION_TEMPLATE,smsDelivery:false,webPush:false,voiceInput:true,certificate:'pedagogical',offline:'downloaded-documents'}));
   router.use((error:any,_req:any,res:any,_next:any)=> { if(res.headersSent) return res.end(); if(!error.status || error.status>=500) console.error('[Operations]',error.status || 'unavailable'); res.status(error.status || 503).json({error:error.status ? error.message : 'Service indisponible. Aucune réussite ni sauvegarde n’a été confirmée. Réessayez.'}); });
   return router;
 }

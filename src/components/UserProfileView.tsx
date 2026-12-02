@@ -1,3 +1,4 @@
+import { WhatsAppConnection } from './WhatsAppConnection';
 import { synthesizeVoiceNote } from '../utils/synthesizeVoiceNote';
 import { teaches, learner } from '../../shared/operationalStats';
 import { operationsApi, downloadOperation } from '../lib/operationsApi';
@@ -3185,84 +3186,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       {/* ------------------------------------------------------------------------- */}
       {/* TAB F: WHATSAPP & NOTIFICATIONS                                           */}
       {/* ------------------------------------------------------------------------- */}
-      {currentTab === 'notifications' && (
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-6">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center font-bold">
-                <Smartphone className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                  Liaison WhatsApp & Alertes Légales Directes
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Recevez les nouveaux décrets, avis DFAT et rappels de cours directement sur votre smartphone
-                </p>
-              </div>
-            </div>
-            <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-              Envoi automatique non configuré
-            </span>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-900/50 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div>
-              <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                Numéro WhatsApp enregistré : {currentProfile.whatsapp || 'Aucun numéro enregistré'}
-              </div>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                Votre numéro et vos préférences sont sauvegardés. Le service d’envoi WhatsApp doit être configuré par l’administrateur.
-              </p>
-            </div>
-            <button
-              onClick={() => {
-                const number=(currentProfile.whatsapp || '').replace(/\D/g,''); if(number) window.open(`https://wa.me/${number}`, '_blank','noopener,noreferrer'); else onShowToast?.('Ajoutez votre numéro WhatsApp dans votre profil.');
-              }}
-              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center space-x-1.5 flex-shrink-0"
-            >
-              <Smartphone className="w-3.5 h-3.5" />
-              <span>Ouvrir dans WhatsApp</span>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div
-              onClick={() => {
-                const next = !(currentProfile.whatsappNotifications ?? true);
-                onUpdateProfile?.({ ...currentProfile, whatsappNotifications: next });
-                onShowToast?.(`Alertes Décrets & Arrêtés ARMP : ${next ? 'Activées' : 'Désactivées'}`);
-              }}
-              className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between cursor-pointer"
-            >
-              <div>
-                <span className="font-bold text-slate-900 dark:text-white block">Alertes Décrets & Arrêtés ARMP</span>
-                <span className="text-[11px] text-slate-500">Préférence sauvegardée ; envoi non configuré</span>
-              </div>
-              <span className={`w-9 h-5 rounded-full flex items-center px-1 transition ${currentProfile.whatsappNotifications !== false ? 'bg-emerald-500 justify-end' : 'bg-slate-300 dark:bg-slate-600 justify-start'}`}>
-                <span className="w-3.5 h-3.5 bg-white rounded-full shadow-xs" />
-              </span>
-            </div>
-
-            <div
-              onClick={() => {
-                const next = !(currentProfile.tutorReminders ?? true);
-                onUpdateProfile?.({ ...currentProfile, tutorReminders: next });
-                onShowToast?.(`Rappels du Tuteur IA Aïsha : ${next ? 'Activés' : 'Désactivés'}`);
-              }}
-              className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between cursor-pointer"
-            >
-              <div>
-                <span className="font-bold text-slate-900 dark:text-white block">Rappels du Tuteur IA</span>
-                <span className="text-[11px] text-slate-500">Exercices et révisions Loi 10/010</span>
-              </div>
-              <span className={`w-9 h-5 rounded-full flex items-center px-1 transition ${currentProfile.tutorReminders !== false ? 'bg-emerald-500 justify-end' : 'bg-slate-300 dark:bg-slate-600 justify-start'}`}>
-                <span className="w-3.5 h-3.5 bg-white rounded-full shadow-xs" />
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
+      {currentTab === 'notifications' && <WhatsAppConnection key={currentProfile.id} uid={currentProfile.id} />}
 
       </div>
 

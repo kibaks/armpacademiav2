@@ -1,0 +1,50 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash,createHmac} from 'node:crypto';
+import express from 'express';
+import {createWhatsAppRouter} from '../backend/whatsapp';
+import {whatsappConfig,verifyWhatsAppSignature,sendWhatsAppText} from '../backend/whatsappCloud';
+const env={WHATSAPP_ENABLED:'true',WHATSAPP_ACCESS_TOKEN:'test-only-not-a-real-token',WHATSAPP_APP_SECRET:'test-only-secret',WHATSAPP_VERIFY_TOKEN:'test-verify',WHATSAPP_PHONE_NUMBER_ID:'1315098125015105',WHATSAPP_ACCOUNT_ID:'904569302375738',WHATSAPP_BUSINESS_NUMBER:'243902288868',WHATSAPP_NOTIFICATION_TEMPLATE:'academia_notification'};
+test('configuration, raw webhook signature and reply window fail closed',async()=>{
+ assert.equal(whatsappConfig({}),null);
+ const raw=Buffer.from('{"a":1}'),sig='sha256='+createHmac('sha256',env.WHATSAPP_APP_SECRET).update(raw).digest('hex');
+ assert.ok(verifyWhatsAppSignature(raw,sig,env.WHATSAPP_APP_SECRET));
+ assert.equal(verifyWhatsAppSignature(Buffer.from('{"a":2}'),sig,env.WHATSAPP_APP_SECRET),false);
+ assert.equal(verifyWhatsAppSignature(raw,'sha256=bad',env.WHATSAPP_APP_SECRET),false);
+ assert.throws(()=>sendWhatsAppText('243810000000','test',Date.now()-25*3600000,env),/WHATSAPP_REPLY_WINDOW/);
+});
+test('verified linking, message deduplication, opt-in and administrator notification scopes',async()=>{
+ const records=new Map<string,any>([['users/alice',{role:'particulier'}],['users/bob',{role:'particulier'}]]);let calls=0,generations=0;const background:Promise<unknown>[]=[];
+ const ref=(name:string,id:string)=>{const key=name+'/'+id;return {key,get:async()=>({exists:records.has(key),data:()=>structuredClone(records.get(key))}),set:async(value:any)=>records.set(key,structuredClone(value)),update:async(value:any)=>records.set(key,{...records.get(key),...value}),delete:async()=>records.delete(key)};};
+ const db={collection:(name:string)=>({doc:(id:string)=>ref(name,id)}),runTransaction:async(fn:any)=>fn({get:(r:any)=>r.get(),set:(r:any,v:any)=>r.set(v),update:(r:any,v:any)=>r.update(v),delete:(r:any)=>r.delete()})};
+ const app=express();app.use('/api/whatsapp',createWhatsAppRouter({db,env,authenticate:(req:any,res,next)=>{const uid=req.get('X-User');if(!uid)return void res.sendStatus(401);req.identity={uid,role:uid==='admin'?'super_admin':'particulier'};next();},fetcher:async(url,options)=>{calls++;assert.match(String(url),/^https:\/\/graph.facebook.com\/v25.0\/1315098125015105\/messages$/);assert.ok(!String(options?.body).includes(env.WHATSAPP_ACCESS_TOKEN));return Response.json({messages:[{id:'sent-'+calls}]});},generate:async()=>{generations++;return 'La commission examine les offres selon les critères annoncés.';},background:work=>background.push(work)}));
+ const server=app.listen(0,'127.0.0.1');await new Promise<void>(resolve=>server.once('listening',resolve));const url=`http://127.0.0.1:${(server.address() as any).port}/api/whatsapp`;
+ const request=(path:string,uid?:string,body?:unknown)=>fetch(url+path,{method:body===undefined?'GET':'POST',headers:{...(uid?{'X-User':uid}:{}),'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ const webhook=async(id:string,text:string,account=env.WHATSAPP_ACCOUNT_ID)=>{const body=JSON.stringify({object:'whatsapp_business_account',entry:[{id:account,changes:[{field:'messages',value:{metadata:{phone_number_id:env.WHATSAPP_PHONE_NUMBER_ID},messages:[{id,from:'243810000000',type:'text',text:{body:text},timestamp:Math.floor(Date.now()/1000)}]}}]}]});return fetch(url+'/webhook',{method:'POST',headers:{'Content-Type':'application/json','X-Hub-Signature-256':'sha256='+createHmac('sha256',env.WHATSAPP_APP_SECRET).update(body).digest('hex')},body});};
+ const drain=async()=>{while(background.length)await background.shift();};
+ try{
+  assert.equal((await request('/status')).status,401);
+  const verify=await fetch(url+'/webhook?hub.mode=subscribe&hub.verify_token=test-verify&hub.challenge=123');assert.equal(await verify.text(),'123');
+  assert.equal((await fetch(url+'/webhook?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=123')).status,403);
+  assert.equal((await fetch(url+'/webhook',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status,403);
+  await webhook('unknown','Bonjour');await drain();assert.equal(calls,0);assert.equal(generations,0);
+  const link=await(await request('/link','alice',{})).json();const message=new URL(link.url).searchParams.get('text')!;
+  assert.ok(!link.url.includes(env.WHATSAPP_ACCESS_TOKEN));
+  await webhook('bind',message);await drain();assert.equal(calls,1);
+  await webhook('bind',message);await drain();assert.equal(calls,1);
+  const status=await(await request('/status','alice')).json();assert.equal(status.linked,true);assert.equal(status.notifications,false);
+  assert.equal((await(await request('/status','bob')).json()).linked,false);
+  assert.equal((await request('/preferences','bob',{notifications:true})).status,409);
+  const note={uid:'alice',message:'Le cours est disponible.',requestId:'test-notification-123'};
+  assert.equal((await request('/notify','alice',note)).status,403);
+  assert.equal((await request('/notify','admin',note)).status,409);
+  assert.equal((await request('/preferences','alice',{notifications:true})).status,200);
+  assert.equal((await request('/notify','admin',note)).status,200);
+  assert.equal((await request('/notify','admin',note)).status,409);
+  const before=calls;await webhook('wrong-account','Question', '999999999999999');await drain();assert.equal(calls,before);
+  await webhook('question','Explique la commission qui analyse les offres');await drain();assert.equal(generations,1);assert.equal(calls,before+1);
+  await webhook('stop','STOP');await drain();assert.equal((await(await request('/status','alice')).json()).notifications,false);
+  await request('/unlink','alice',{});assert.equal((await(await request('/status','alice')).json()).linked,false);
+  const current=calls;await webhook('after-unlink','bonjour');await drain();assert.equal(calls,current);
+ }finally{await drain();server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));}
+});
