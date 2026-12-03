@@ -90,7 +90,7 @@ export function createMuseTalkTutorVideoRouter(deps: Deps = {}) {
         const speech={text,language,voice:persona==='henri'?'male':'female',voiceMode:env.TUTOR_CONSISTENT_VOICE==='true'?'consistent':'native'};
         await ref.update({hfSpeech:speech,hfLesson:null,status:'PENDING'});
         const direct=await remote('/jobs',{method:'POST',body:JSON.stringify({id,speech})});
-        if(direct.ok)return res.status(202).json({id,status:'STREAMING',videoUrl:`/api/ai/tutor-video/${id}/stream`});
+        if(direct.ok)return res.status(202).json({id,status:'PENDING'});
         if(direct.status===503||direct.status===429)return res.status(202).json({id,status:'WARMING'});
         if(direct.status!==400)throw new Error('SUBMISSION_FAILED');
         // Older workers still support the existing national audio submission.
@@ -101,7 +101,7 @@ export function createMuseTalkTutorVideoRouter(deps: Deps = {}) {
           // Queue voice and video together: no round trip or Firestore audio
           // transfer between synthesis and rendering. Older workers fall back.
           const direct=await remote('/jobs',{method:'POST',body:JSON.stringify({id,speech:{text,voice:persona,language}})});
-          if(direct.ok)return res.status(202).json({id,status:'STREAMING',videoUrl:`/api/ai/tutor-video/${id}/stream`});
+          if(direct.ok)return res.status(202).json({id,status:'PENDING'});
           if(direct.status===503||direct.status===429)return res.status(202).json({id,status:'WARMING'});
           if(direct.status!==400)throw new Error('SUBMISSION_FAILED');
         }

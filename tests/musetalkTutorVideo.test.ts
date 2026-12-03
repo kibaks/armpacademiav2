@@ -314,10 +314,14 @@ test('private HF progressive stream is owner-only and leaves the credential on t
 });
 
 test('progressive French queues speech and video in one request without copying audio through Firestore',async()=>{
- const h=await harness('STREAMING',false,false,true);
+ const h=await harness('PROCESSING',false,false,true);
  const response=await h.request(h.base,{method:'POST',headers:{authorization:'owner','content-type':'application/json'},body:JSON.stringify({text:'Un contrat écrit.',persona:'vivienne',language:'fr',progressive:true})});
- const result=await response.json();assert.equal(result.status,'STREAMING');
+ const result=await response.json();assert.equal(result.status,'PENDING');assert.equal(result.videoUrl,undefined);
  assert.equal(h.counts().submissions,1);
+ const poll=()=>h.request(`${h.base}/${result.id}?progressive=1`,{headers:{authorization:'owner'}}).then(r=>r.json());
+ assert.equal((await poll()).status,'PENDING');
+ h.setWorkerStatus('STREAMING');
+ const playable=await poll();assert.equal(playable.status,'STREAMING');assert.ok(playable.videoUrl.endsWith('/stream'));
  const job=h.records.get(`musetalkTutorJobs/${result.id}`);
  assert.equal(job.audioParts,undefined);assert.equal(job.hfSpeech.text,'Un contrat écrit.');
 });
@@ -326,7 +330,7 @@ test('national progressive video queues its original language and speaker, with 
  const h=await harness('STREAMING',false,true,true);
  for(const language of ['ln','sw','kg','lua']){
   const response=await h.request(h.base,{method:'POST',headers:{authorization:'owner','content-type':'application/json'},body:JSON.stringify({text:'Mbote. Tokoyekola elongo.',persona:'vivienne',language,progressive:true})});
-  assert.equal(response.status,202);const result=await response.json();assert.equal(result.status,'STREAMING');
+  assert.equal(response.status,202);const result=await response.json();assert.equal(result.status,'PENDING');assert.equal(result.videoUrl,undefined);
   const job=h.records.get(`musetalkTutorJobs/${result.id}`);
   assert.equal(job.hfSpeech.language,language);assert.equal(job.hfSpeech.voice,'female');assert.equal(job.hfSpeech.voiceMode,'consistent');assert.equal(job.audioParts,undefined);
   h.setWorkerStatus('STREAMING');
