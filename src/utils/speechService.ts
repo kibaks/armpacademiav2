@@ -7,6 +7,7 @@ import { readTutorVoiceMode, TUTOR_VOICE_MODE_KEY } from './tutorVoiceMode';
 import { pickBrowserTutorVoice, browserTutorProsody } from './browserTutorVoices';
 import { TUTOR_VOICES } from '../../shared/tutorVoices';
 import { authenticatedFetch } from '../lib/adminApi';
+import { readSpeechResponse, terminalSpeechStatus } from './speechResponse';
 // Expressive Neural Human Voice, Millisecond Word-Boundary Lip-Sync & Facial Gesture Engine
 // Supports ElevenLabs Multilingual v2 API + Studio Neural HD Voices (Vivienne / Denise / Eloise)
 // with real-time Web Audio AnalyserNode & exact millisecond WordBoundary synchronization
@@ -1526,11 +1527,9 @@ class SpeechService {
         const NEURAL_BACKOFF_MS = [800];
         for (let attempt = 0; attempt <= NEURAL_BACKOFF_MS.length; attempt++) {
           try {
-            const controller = new AbortController();
             const requestTimeout = this.consistentVoice || ['kg', 'lua'].includes(language) ? 180000 : this.piperAvailable ? Math.max(timeoutMs, Math.min(90000, 10000 + sentence.length * 40)) : timeoutMs;
-            const timeoutId = window.setTimeout(() => controller.abort(), requestTimeout);
 
-            const response = await authenticatedFetch('/api/ai/tts', {
+            const {response, data} = await readSpeechResponse(signal => authenticatedFetch('/api/ai/tts', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -1540,12 +1539,11 @@ class SpeechService {
                 voice,
                 emotion: detectSentenceEmotion(sentence),
               }),
-              signal: controller.signal,
-            }).finally(() => window.clearTimeout(timeoutId));
+              signal,
+            }), requestTimeout);
 
-            if ([401, 403, 422, 429, 503].includes(response.status)) return null;
+            if (terminalSpeechStatus(response.status)) return null;
             if (response.ok && response.status !== 204) {
-              const data = await response.json();
               const rawAudio = data?.audioData || data?.audioBase64;
               if (rawAudio) {
                 const mimeType = data.mimeType || 'audio/mpeg';
