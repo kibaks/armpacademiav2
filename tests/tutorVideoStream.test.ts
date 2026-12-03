@@ -51,3 +51,30 @@ test('generation gaps never look like a stuck decoder; buffered playback is moni
  assert.equal(hasTutorVideoBuffer(media(4,2,[[0,1],[3,5]])),false);
  assert.equal(hasTutorVideoBuffer(media(4,2,[[0,4]])),true);
 });
+
+test('a stream left open after its first fragment cancels and falls back to the complete recording', {timeout:5000}, async t=>{
+ let source!: EventTarget;
+ let cancelled=false, failures=0;
+ class Buffer extends EventTarget {
+   appendBuffer(){queueMicrotask(()=>this.dispatchEvent(new Event('updateend')));}
+ }
+ class Source extends EventTarget {
+   constructor(){super();source=this;}
+   addSourceBuffer(){return new Buffer();}
+ }
+ const previous=Object.getOwnPropertyDescriptor(globalThis,'MediaSource');
+ Object.defineProperty(globalThis,'MediaSource',{value:Source,configurable:true,writable:true});
+ t.after(()=>{if(previous)Object.defineProperty(globalThis,'MediaSource',previous);else Reflect.deleteProperty(globalThis,'MediaSource');});
+ t.mock.method(globalThis.URL,'createObjectURL',()=> 'blob:stalled');
+ const request=async()=>new Response(new ReadableStream({
+   start(controller){controller.enqueue(new Uint8Array([1,2]));},
+   cancel(){cancelled=true;},
+ }),{headers:{'content-type':'video/mp4'}});
+ const fallback=new Promise<void>(resolve=>{
+   openTutorVideoStream('/video',new AbortController().signal,()=>{failures++;resolve();},request,20);
+ });
+ source.dispatchEvent(new Event('sourceopen'));
+ await fallback;
+ assert.equal(cancelled,true);
+ assert.equal(failures,1);
+});

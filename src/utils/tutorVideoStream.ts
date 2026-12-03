@@ -6,7 +6,7 @@ export function supportsTutorVideoStream() {
   return typeof MediaSource !== 'undefined' && MediaSource.isTypeSupported(TUTOR_STREAM_TYPE);
 }
 
-export function openTutorVideoStream(url: string, signal: AbortSignal, onError: () => void, request: (url:string, init:RequestInit) => Promise<Response> = fetch) {
+export function openTutorVideoStream(url: string, signal: AbortSignal, onError: () => void, request: (url:string, init:RequestInit) => Promise<Response> = fetch, idleTimeoutMs = 15000) {
   const source = new MediaSource();
   const objectUrl = URL.createObjectURL(source);
   source.addEventListener('sourceopen', () => {
@@ -17,7 +17,16 @@ export function openTutorVideoStream(url: string, signal: AbortSignal, onError: 
       try {
         const buffer = source.addSourceBuffer(TUTOR_STREAM_TYPE);
         while (!signal.aborted) {
-          const { value, done } = await reader.read();
+          // A connected response can stop producing bytes without closing or
+          // raising an error. Recover through the completed recording instead
+          // of leaving the learner frozen at the last buffered frame.
+          let timer: ReturnType<typeof setTimeout> | undefined;
+          const { value, done } = await Promise.race([
+            reader.read(),
+            new Promise<never>((_, reject) => {
+              timer = setTimeout(() => reject(new Error('Video stream stalled')), idleTimeoutMs);
+            }),
+          ]).finally(() => clearTimeout(timer));
           if (done) break;
           if (!value?.length) continue;
           await new Promise<void>((resolve, reject) => {
