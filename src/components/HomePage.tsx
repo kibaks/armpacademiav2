@@ -1,8 +1,8 @@
 import React from 'react';
 import type { CourseModule } from '../types';
 import './HomePage.css';
+import { HeroSlider } from './HeroSlider';
 
-import formation from '../assets/images/formation_numerique_1789983181347.jpg';
 import seminaire from '../assets/images/marches_publics_seminar_1789983166275.jpg';
 import regulation from '../assets/images/expert_audit_cgpmp_1789983194702.jpg';
 import experte from '../assets/images/mentor_juriste_africain_1789983212035.jpg';
@@ -15,7 +15,6 @@ function responsive(src: string, widths: number[]) {
   const url = (w: number) => `/_vercel/image?url=${encodeURIComponent(src)}&w=${w}&q=78`;
   return { src: url(widths[widths.length - 1]), srcSet: widths.map(w => `${url(w)} ${w}w`).join(', ') };
 }
-const HERO = responsive(formation, [640, 960, 1376]);
 
 interface HomePageProps {
   courses: CourseModule[];
@@ -71,35 +70,8 @@ export function HomePage({ courses, onExploreCourses, onOpenPlacement, onOpenTut
 
   return (
     <div className="home">
-      {/* Hero: the promise on the left, a real classroom on the right. */}
-      <section className="home-hero" aria-labelledby="home-title">
-        <div className="home-wrap home-hero-grid">
-          <div className="home-hero-text">
-            <h1 id="home-title" className="home-serif home-h1">La commande publique congolaise, apprise pas à pas.</h1>
-            <p className="home-lead">
-              Des formations en ligne pour celles et ceux qui préparent, contrôlent ou remportent les marchés publics. Chaque module s’appuie sur la Loi n° 10/010 et ses décrets d’application.
-            </p>
-            <div className="home-actions">
-              <button type="button" className="home-btn home-btn-primary" onClick={onExploreCourses}>Voir les formations</button>
-              <button type="button" className="home-btn home-btn-quiet" onClick={onOpenPlacement}>Évaluer mon niveau</button>
-            </div>
-            <p className="home-note">{courses.length} modules en ligne. Attestation pédagogique après réussite de l’évaluation finale.</p>
-          </div>
-          <div className="home-hero-media">
-            <img
-              src={HERO.src}
-              srcSet={HERO.srcSet}
-              sizes="(min-width: 1024px) 640px, 100vw"
-              width={1376}
-              height={768}
-              alt="Agents publics en formation devant un écran de cours"
-              fetchPriority="high"
-              decoding="async"
-            />
-          </div>
-        </div>
-        <div className="home-flag" aria-hidden="true" />
-      </section>
+      {/* The original slideshow opens the page. */}
+      <HeroSlider onExploreCourses={onExploreCourses} onOpenTuteur={onOpenTutor} onOpenPlacement={onOpenPlacement} />
 
       {/* Who it is for */}
       <section className="home-section" aria-labelledby="home-audiences">

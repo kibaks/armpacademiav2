@@ -25,6 +25,56 @@ import fg3 from '../assets/images/slide_foreground_3.webp';
 import fg4 from '../assets/images/slide_foreground_4.webp';
 import fg5 from '../assets/images/slide_foreground_5.webp';
 
+// Visible area of each cut-out inside its file (measured on the alpha channel):
+// x, y, width, height of the subject, and the file size. Displaying only that box
+// keeps the feet on the bottom edge and lets us cap the size to the source pixels.
+type Cutout = { src: string; x: number; y: number; w: number; h: number; fw: number; fh: number };
+const cutout = (src: string, x: number, y: number, w: number, h: number, fw = 1408, fh = 768): Cutout => ({ src, x, y, w, h, fw, fh });
+const CUTOUTS: Record<string, Cutout> = {
+  [fg1]: cutout(fg1, 440, 57, 504, 693),
+  [fg2]: cutout(fg2, 446, 50, 594, 718),
+  [fg3]: cutout(fg3, 242, 50, 853, 718),
+  [fg4]: cutout(fg4, 545, 34, 323, 715),
+  [fg5]: cutout(fg5, 18, 18, 322, 702, 358, 738),
+};
+
+// The cut-outs have hard (binary) alpha edges. This filter softens the outline by
+// half a pixel before the shadow, so edges read smooth instead of stair-stepped.
+const SoftEdgeFilter = () => (
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: 'absolute' }}>
+    <filter id="hero-soft-edge" colorInterpolationFilters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="0.6" result="soft" />
+      <feComposite in="SourceGraphic" in2="soft" operator="in" />
+    </filter>
+  </svg>
+);
+
+function CutoutImage({ c, alt, centered }: { c: Cutout; alt: string; centered?: boolean }) {
+  return (
+    <div
+      className={`absolute left-1/2 -translate-x-1/2 ${centered ? 'top-1/2 -translate-y-1/2' : 'bottom-0'}`}
+      // Never taller than the subject's source pixels, so nothing is upscaled on standard screens.
+      style={{ height: `min(${centered ? 92 : 96}%, ${c.h}px)`, aspectRatio: `${c.w} / ${c.h}`, maxWidth: '100%' }}
+    >
+      {/* Filter on the clipping box, so the shadow is drawn outside it instead of being cut off. */}
+      <div className="relative w-full h-full overflow-hidden" style={{ filter: 'url(#hero-soft-edge) drop-shadow(0 18px 28px rgba(12,59,124,0.18))' }}>
+        <img
+          src={c.src}
+          alt={alt}
+          draggable={false}
+          decoding="async"
+          className="absolute max-w-none select-none"
+          style={{
+            width: `${(c.fw / c.w) * 100}%`,
+            left: `${(-c.x / c.w) * 100}%`,
+            top: `${(-c.y / c.h) * 100}%`,
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
 interface HeroSliderProps {
   onExploreCourses: () => void;
   onOpenTuteur: () => void;
@@ -116,13 +166,13 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
 
   const active = SLIDES[current];
   const BadgeIcon = active.badgeIcon;
-  const isLargeImage = active.id === 1 || active.id === 4; // trois personnes + diplômée
   const isPhoneSlide = active.id === 5; // téléphone 3D
 
   const go = (dir: number) => setCurrent((p) => (p + dir + SLIDES.length) % SLIDES.length);
 
   return (
     <div className="relative overflow-x-hidden select-none w-full max-w-full">
+      <SoftEdgeFilter />
       {/* ===== SLIDER BLEU CIEL - RESPONSIVE MOBILE / TABLETTE / DESKTOP ===== */}
       <div className="relative min-h-[590px] sm:min-h-[620px] lg:min-h-0 lg:h-[560px] xl:h-[580px] w-full max-w-full bg-sky-100 overflow-hidden">
         <AnimatePresence mode="wait">
@@ -292,60 +342,15 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({
 
                 {/* IMAGE - HANCHE AU RAS DU BAS OU TELEPHONE 3D CENTRÉ */}
                 <div className="relative order-2 flex items-end justify-center h-[210px] sm:h-[250px] lg:h-[560px] xl:h-[580px] pointer-events-none lg:pl-2 self-end overflow-visible">
-                  {/* Encadré transparent qui touche le bas */}
+                  {/* Subject cut out of its file, sitting on the bottom edge (phone: centred). */}
                   <motion.div
-                    initial={{ scale: 0.98, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ delay: 0.25, duration: 0.8 }}
-                    className="absolute inset-x-0 bottom-0 top-0 flex items-end justify-center pointer-events-none"
+                    initial={{ y: 24, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ delay: 0.3, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute inset-0"
                   >
-                    <div className="w-full h-full bg-transparent border border-white/20 rounded-[1.5rem] lg:rounded-[1.75rem] rounded-b-none border-b-0 shadow-none" />
+                    <CutoutImage c={CUTOUTS[active.foreground]} alt={`${active.title} ${active.titleAccent}`} centered={isPhoneSlide} />
                   </motion.div>
-
-                  {isPhoneSlide ? (
-                    /* Téléphone 3D - centré, flottant, avec capture */
-                    <motion.div
-                      initial={{ y: 30, opacity: 0, scale: 0.92 }}
-                      animate={{ y: 0, opacity: 1, scale: 1 }}
-                      transition={{ delay: 0.32, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                      className="absolute inset-0 flex items-center justify-center overflow-visible"
-                    >
-                      <motion.div
-                        animate={{ y: [0, -8, 0] }}
-                        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
-                        className="relative flex items-center justify-center"
-                      >
-                        <motion.img
-                          src={active.foreground}
-                          alt={active.title}
-                          className="w-auto h-[210px] sm:h-[260px] lg:h-[520px] xl:h-[540px] object-contain drop-shadow-[0_24px_48px_rgba(12,59,124,0.28)]"
-                          style={{ filter: 'drop-shadow(0 20px 40px rgba(12,59,124,0.22))' }}
-                        />
-                        {/* Reflet sol */}
-                        <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-[180px] h-[24px] bg-slate-900/10 rounded-full blur-xl pointer-events-none" />
-                      </motion.div>
-                    </motion.div>
-                  ) : (
-                  <motion.div
-                    initial={{ x: 30, opacity: 0, scale: 0.96 }}
-                    animate={{ x: 0, opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.32, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute inset-x-0 bottom-0 top-0 flex items-end justify-center overflow-visible"
-                  >
-                    <motion.img
-                      src={active.foreground}
-                      alt={active.title}
-                      className={`w-auto object-contain object-bottom origin-bottom drop-shadow-[0_16px_32px_rgba(12,59,124,0.16)] absolute bottom-0 left-1/2 -translate-x-1/2 ${
-                        isLargeImage
-                          ? 'h-[105%] sm:h-[115%] lg:h-[142%] xl:h-[152%] max-h-[230px] sm:max-h-[280px] lg:max-h-[780px] xl:max-h-[860px] scale-[1.08] sm:scale-[1.18] lg:scale-[1.52] xl:scale-[1.62]'
-                          : 'h-[100%] sm:h-[110%] lg:h-[128%] xl:h-[134%] max-h-[210px] sm:max-h-[260px] lg:max-h-[660px] xl:max-h-[720px] scale-[1.05] sm:scale-[1.12] lg:scale-[1.34] xl:scale-[1.40]'
-                      }`}
-                      animate={{ y: [0, -4, 0] }}
-                      transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
-                      style={{ filter: 'drop-shadow(0 12px 24px rgba(12,59,124,0.14))', bottom: '0px' }}
-                    />
-                  </motion.div>
-                  )}
 
                   {/* Badge flottant */}
                   <motion.div
