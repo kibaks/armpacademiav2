@@ -1,5 +1,4 @@
 import { verifiedLearningProfile } from './utils/verifiedLearningProfile';
-import { createActiveTutorWake } from './utils/activeTutorWake';
 import { EngineStartupNotice } from './components/EngineStartupNotice';
 import { prepareInitiationVideos, clearGeneratedInitiationVideos } from './utils/initiationVideoBackground';
 import { preloadCourseVideos, clearCourseVideoPreload } from './utils/courseVideoPreload';
@@ -374,13 +373,10 @@ export default function App() {
     const uid = auth.currentUser?.uid;
     if (!isAuthenticated || uid !== storedProfile.id) return;
     const controller = new AbortController();
-    const wakeActiveEngine = createActiveTutorWake();
     const stop = watchSessionIdle(
       () => { void authenticatedFetch('/api/auth/activity', {method:'POST',signal:controller.signal}).then(response => {
         if (response.status === 401) window.dispatchEvent(new CustomEvent('academia-session-required', {detail:{uid,code:'SESSION_INVALID'}}));
-        if (response.ok && !controller.signal.aborted && auth.currentUser?.uid === uid) {
-          void wakeActiveEngine(() => authenticatedFetch('/api/ai/tutor/wake', {method:'POST', signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])}));
-        }
+        // Activity keeps the session alive only. The billed GPU is started when the tutor opens.
       }).catch(() => {}); },
       () => { window.dispatchEvent(new CustomEvent('academia-session-required', {detail:{uid,code:'SESSION_INVALID'}})); },
       `academia-last-activity:${uid}`,
@@ -812,10 +808,27 @@ export default function App() {
       ? { ...(baseWithReading.quizScoresByCourse || {}), [courseId]: quizScore }
       : (baseWithReading.quizScoresByCourse || {});
 
+    // Chapter validation is recorded by the server; the local state follows its confirmed answer.
+    const known = new Set(currentProfile.completedLessonsByCourse?.[courseId] || []);
+    let confirmedLessons = { ...nextLessonsMap, [courseId]: [...known] };
+    let confirmedProgress = { ...nextCourseProgress, [courseId]: currentProfile.courseProgress?.[courseId] || 0 };
+    let validationError: string | null = null;
+    for (const index of completedLessonIndices.filter(i => !known.has(i))) {
+      try {
+        const confirmed = await operationsApi(`/courses/${courseId}/lessons/${index}/complete`, {});
+        confirmedLessons = { ...confirmedLessons, ...confirmed.completedLessonsByCourse };
+        confirmedProgress = { ...confirmedProgress, ...confirmed.courseProgress };
+      } catch (error) {
+        validationError = error instanceof Error ? error.message : 'Chapitre non validé.';
+        break;
+      }
+    }
+    if (validationError) showToast(validationError);
+
     const updated: UserProfile = {
       ...baseWithReading,
-      courseProgress: nextCourseProgress,
-      completedLessonsByCourse: nextLessonsMap,
+      courseProgress: confirmedProgress,
+      completedLessonsByCourse: confirmedLessons,
       quizScoresByCourse: nextQuizScores,
       lastActiveDate: new Date().toISOString().slice(0, 10)
     };
@@ -942,7 +955,8 @@ export default function App() {
       {/* Institutional Preloader */}
       <InstitutionalPreloader isLoading={isAppLoading} statusText={preloaderStatus} />
       {isAuthenticated && limitedService && <div role="status" className="fixed bottom-4 left-4 right-4 z-[80] mx-auto max-w-2xl rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 shadow-lg">Service limité : vous pouvez consulter les cours disponibles. Les modifications non confirmées ne sont pas enregistrées.</div>}
-      {isAuthenticated && <EngineStartupNotice key={storedProfile.id} userId={storedProfile.id} />}
+      {/* The billed GPU wakes only when the learner opens the tutor, never at sign-in. */}
+      {isAuthenticated && isTutorOpen && <EngineStartupNotice key={storedProfile.id} userId={storedProfile.id} />}
 
       {/* Toast Notification */}
       {toastMessage && (
