@@ -15,7 +15,7 @@ import { prepareTutorSpeech, readSpeechPronunciation } from './speechPronunciati
 import initiationKnowledge from '../shared/initiationKnowledge.json' with { type: 'json' };
 import { learnerProgressionRouter, readLearningStage } from './learnerProgression.js';
 import { learnerLevelGuidance, beginnerAdvancedRedirect } from '../shared/learnerProgression.js';
-import { generateQwenTutor, qwenTutorConfig } from './qwenTutor.js';
+import { generateQwenTutor, qwenTutorConfig, qwenTutorLabel } from './qwenTutor.js';
 import { TUTOR_RESPONSE_POLICY, tutorConversationData, tutorUnavailableReply } from '../shared/tutorReplyPolicy.js';
 import { synthesizePiperTutor, piperConfigured } from './piperTutorSpeech.js';
 import { createTutorVideoRouter } from './tutorVideo.js';
@@ -649,18 +649,18 @@ app.post('/api/ai/tutor', createTutorVoiceInput(), createTutorLanguageInput(), a
   if (qwenTutorConfig()) {
     try {
       const reply = await generateQwenTutor(tutorConversationData(fullMessage, history, context, lc, ragBlock + '\n' + learnerLevelGuidance(stage)), { stage, language });
-      return tutorJson({ reply, sources: tutorSources, provider: process.env.TUTOR_LLM_PROVIDER==='huggingface'?'qwen3-4b-instruct-2507':'qwen2.5-7b-instruct' });
+      return tutorJson({ reply, sources: tutorSources, provider: qwenTutorLabel() });
     } catch (error) {
       console.warn('[Tutor LLM] generation failed', {provider:process.env.TUTOR_LLM_PROVIDER || 'gateway', errorCode:error instanceof Error && /^QWEN_[A-Z_0-9]+$/.test(error.message)?error.message:'QWEN_CONNECTION_FAILED', errorType:error instanceof Error?error.name:'Unknown'});
-      if (process.env.TUTOR_LLM_PROVIDER === 'huggingface' && error instanceof Error && error.message === 'QWEN_HTTP_429') {
+      if (['huggingface','hf-router'].includes(process.env.TUTOR_LLM_PROVIDER || '') && error instanceof Error && error.message === 'QWEN_HTTP_429') {
         res.setHeader('Retry-After', '12');
-        return res.status(503).json({code:'TUTOR_BUSY', error:'Le moteur termine une vidéo. Votre question est en attente.', provider:'qwen3-4b-instruct-2507'});
+        return res.status(503).json({code:'TUTOR_BUSY', error:'Le moteur reçoit beaucoup de questions. Votre question est en attente.', provider:qwenTutorLabel()});
       }
       if (process.env.TUTOR_LLM_PROVIDER === 'huggingface' && error instanceof Error && error.message === 'QWEN_HTTP_503') {
         res.setHeader('Retry-After', '12');
         return res.status(503).json({code:'TUTOR_WARMING', error:'Le moteur IA se prépare. Votre question est conservée pendant le démarrage.', provider:'qwen3-4b-instruct-2507'});
       }
-      return res.status(503).json({ ...tutorUnavailableReply(), error:'Le moteur IA n’a pas pu préparer une réponse complète. Réessayez dans quelques instants.', code:'TUTOR_GENERATION_FAILED', provider: process.env.TUTOR_LLM_PROVIDER==='huggingface'?'qwen3-4b-instruct-2507':'qwen2.5-7b-instruct' });
+      return res.status(503).json({ ...tutorUnavailableReply(), error:'Le moteur IA n’a pas pu préparer une réponse complète. Réessayez dans quelques instants.', code:'TUTOR_GENERATION_FAILED', provider: qwenTutorLabel() });
     }
   }
 
