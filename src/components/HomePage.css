@@ -48,20 +48,6 @@
 .home-link:hover { text-decoration-thickness: 2px; }
 .home :is(button, a):focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
 
-/* Hero */
-.home-hero { position: relative; background: var(--surface); padding: 56px 0 72px; }
-.home-hero-grid { display: grid; gap: 40px; align-items: center; }
-@media (min-width: 1024px) {
-  .home-hero { padding: 80px 0 96px; }
-  .home-hero-grid { grid-template-columns: 1fr 1fr; gap: 64px; }
-}
-.home-hero-media img { display: block; width: 100%; height: auto; aspect-ratio: 1376 / 768; object-fit: cover; border-radius: 8px; }
-/* The diagonal of the flag, once, as the hero's lower edge. */
-.home-flag {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 12px;
-  background: linear-gradient(115deg, var(--flag-sky) 0 14%, var(--flag-yellow) 14% 14.8%, var(--flag-red) 14.8% 17.6%, var(--flag-yellow) 17.6% 18.4%, var(--flag-sky) 18.4% 100%);
-}
-
 /* Sections */
 .home-section { padding: 88px 0; }
 .home-tint { background: var(--surface); }
