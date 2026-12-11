@@ -138,8 +138,15 @@ adminRouter.patch('/users/:id', superOnly, wrap(async (req, res) => {
   if (typeof req.body.disabled === 'boolean') {
     await auth.updateUser(id, { disabled: req.body.disabled }); patch.disabled = req.body.disabled;
   }
+  const accessChanged = Object.keys(patch).length > 0;
+  if (req.body.assignedCourseIds !== undefined) {
+    // Trainer scope is assigned here only; trainers cannot extend it from their own profile.
+    const ids = req.body.assignedCourseIds;
+    if (!Array.isArray(ids) || ids.length > 100 || !ids.every((v: unknown) => typeof v === 'string' && /^[\w-]{1,128}$/.test(v))) return res.status(400).json({ error: 'Liste de modules invalide.' });
+    patch.assignedCourseIds = [...new Set(ids)];
+  }
   if (!Object.keys(patch).length) return res.status(400).json({ error: 'Modification vide.' });
-  await auth.revokeRefreshTokens(id);
+  if (accessChanged) await auth.revokeRefreshTokens(id);
   await db.collection('users').doc(id).update(patch);
   await audit(req, 'user.update', id);
   res.json({ ok: true });
