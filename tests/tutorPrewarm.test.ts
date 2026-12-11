@@ -68,3 +68,32 @@ test('current worker reports model readiness without generating a probe video',a
   assert.equal(calls,3);
  } finally {server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));}
 });
+
+test('with text on Inference Providers, the voice and video Space is still woken and polled',async()=>{
+ const env={TUTOR_LLM_PROVIDER:'hf-router',HF_TOKEN:'router-key',MUSETALK_PROVIDER:'huggingface',HF_MUSETALK_URL:'https://kibaks-academia-engine-build.hf.space',HF_MUSETALK_TOKEN:'private-test-key',TUTOR_VIDEO_ENABLED:'true'};
+ let services={llm:false,audio:false,video:false},calls=0;
+ const app=express();app.use(createTutorWarmupRouter(env,async(url,init)=>{
+  calls++;assert.equal(String(url),'https://kibaks-academia-engine-build.hf.space/health');assert.equal((init?.headers as any).authorization,'Bearer private-test-key');
+  return Response.json({ready:false,services});
+ }));
+ const server=app.listen(0,'127.0.0.1');await new Promise<void>(r=>server.once('listening',r));
+ try {
+  const url=`http://127.0.0.1:${(server.address() as any).port}/tutor/wake`;
+  let response=await fetch(url,{method:'POST'}),data=await response.json();
+  assert.notEqual(data.enabled,false);assert.equal(response.status,202);assert.equal(data.phase,'media');
+  // The Space's own text model does not gate readiness: the router answers the text.
+  assert.deepEqual(data.services,{llm:true,audio:false,video:false});
+  services={llm:false,audio:true,video:true};
+  response=await fetch(url,{method:'POST'});data=await response.json();
+  assert.equal(response.status,200);assert.equal(data.ready,true);assert.equal(calls,2);
+ } finally {server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));}
+});
+
+test('wakeup stays off when no voice and video Space is configured',async()=>{
+ const app=express();app.use(createTutorWarmupRouter({TUTOR_LLM_PROVIDER:'hf-router',HF_TOKEN:'router-key'},async()=>{assert.fail('No request expected');}));
+ const server=app.listen(0,'127.0.0.1');await new Promise<void>(r=>server.once('listening',r));
+ try {
+  const response=await fetch(`http://127.0.0.1:${(server.address() as any).port}/tutor/wake`,{method:'POST'});
+  assert.equal(response.status,200);assert.equal((await response.json()).enabled,false);
+ } finally {server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));}
+});
