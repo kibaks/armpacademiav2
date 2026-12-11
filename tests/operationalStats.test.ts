@@ -23,7 +23,8 @@ test('institutional totals use real profiles and actual filters without multipli
 });
 test('module scope and enrollments depend on recorded IDs, not names or arbitrary assignment',()=>{
  assert.equal(teaches({...p,role:'formateur',name:'Sylvie'},course),false);
- assert.equal(teaches({...p,role:'formateur',registeredCourseIds:[course.id]},course),true);
+ assert.equal(teaches({...p,role:'formateur',registeredCourseIds:[course.id]},course),false);
+ assert.equal(teaches({...p,role:'formateur',assignedCourseIds:[course.id]},course),true);
  assert.equal(courseActivity(p,course),false);assert.equal(courseActivity({...p,registeredCourseIds:[course.id]},course),true);
 });
 test('grading rejects incomplete or forged values and computes the real score',()=>{

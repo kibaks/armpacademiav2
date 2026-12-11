@@ -10,7 +10,8 @@ test('a late progress write cannot revert newer photos or protected identity fie
   assert.equal(patch.coverUrl, undefined);
   assert.equal(patch.id, undefined);
   assert.equal(patch.role, undefined);
-  assert.deepEqual(patch.courseProgress, { c1: 60 });
+  // Course progress is recorded by the server when a chapter is validated.
+  assert.equal(patch.courseProgress, undefined);
   const server = { ...profile, avatarUrl: 'new-avatar', coverUrl: 'new-cover', ...patch };
   assert.equal(server.avatarUrl, 'new-avatar');
   assert.equal(server.coverUrl, 'new-cover');
