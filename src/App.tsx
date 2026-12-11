@@ -13,52 +13,17 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { 
   Header 
 } from './components/Header';
-import { TutorialSection } from './components/TutorialSection';
-import { ContenuLocalSection } from './components/ContenuLocalSection';
-import { 
-  HeroSlider 
-} from './components/HeroSlider';
-import { 
-  CourseCatalog 
-} from './components/CourseCatalog';
-import { 
-  CourseWindow 
-} from './components/CourseWindow';
-import { 
-  CgpmpWorkflowBoard 
-} from './components/CgpmpWorkflowBoard';
-import { 
-  AnalyticsDashboard 
-} from './components/AnalyticsDashboard';
+import { HomePage } from './components/HomePage';
 import { SkeletonLoader } from './components/SkeletonLoader';
-import { AdminSpace } from './components/AdminSpace';
-import { 
-  LegalDocsViewer 
-} from './components/LegalDocsViewer';
 import { 
   AITutorModal 
 } from './components/AITutorModal';
-import { 
-  PlacementQuizModal 
-} from './components/PlacementQuizModal';
 import { 
   Footer 
 } from './components/Footer';
 import { 
   AuthModal 
 } from './components/AuthModal';
-import { 
-  CoursePreviewModal 
-} from './components/CoursePreviewModal';
-import {
-  CourseAnimaticModal
-} from './components/CourseAnimaticModal';
-import { 
-  UserProfileView 
-} from './components/UserProfileView';
-import { 
-  TrainerPortal 
-} from './components/TrainerPortal';
 import { InstitutionalPreloader } from './components/InstitutionalPreloader';
 import { ArmpLogo } from './components/ArmpLogo';
 
@@ -121,7 +86,21 @@ import {
   Video
 } from 'lucide-react';
 
-import imgMentor from './assets/images/mentor_juriste_africain_1789983212035.jpg';
+// Pages opened from a tab or a course load on demand, so the home page downloads less code.
+function lazyNamed<M extends Record<K, React.ComponentType<any>>, K extends keyof M>(load: () => Promise<M>, name: K) {
+  return React.lazy(() => load().then(m => ({ default: m[name] })));
+}
+const CourseCatalog = lazyNamed(() => import('./components/CourseCatalog'), 'CourseCatalog');
+const CourseWindow = lazyNamed(() => import('./components/CourseWindow'), 'CourseWindow');
+const CgpmpWorkflowBoard = lazyNamed(() => import('./components/CgpmpWorkflowBoard'), 'CgpmpWorkflowBoard');
+const AnalyticsDashboard = lazyNamed(() => import('./components/AnalyticsDashboard'), 'AnalyticsDashboard');
+const AdminSpace = lazyNamed(() => import('./components/AdminSpace'), 'AdminSpace');
+const LegalDocsViewer = lazyNamed(() => import('./components/LegalDocsViewer'), 'LegalDocsViewer');
+const UserProfileView = lazyNamed(() => import('./components/UserProfileView'), 'UserProfileView');
+const TrainerPortal = lazyNamed(() => import('./components/TrainerPortal'), 'TrainerPortal');
+const PlacementQuizModal = lazyNamed(() => import('./components/PlacementQuizModal'), 'PlacementQuizModal');
+const CoursePreviewModal = lazyNamed(() => import('./components/CoursePreviewModal'), 'CoursePreviewModal');
+const CourseAnimaticModal = lazyNamed(() => import('./components/CourseAnimaticModal'), 'CourseAnimaticModal');
 
 export default function App() {
   // Preloader State
@@ -1009,174 +988,25 @@ export default function App() {
 
       {/* Fil d'Ariane supprimé à la demande — Breadcrumbs retiré */}
 
-      {/* Full-width homepage slideshow, outside the bounded content frame. */}
+      {/* Home page, full width, outside the bounded content frame. */}
       {activeTab === 'accueil' && (
-        <HeroSlider
+        <HomePage
+          courses={courses}
           onExploreCourses={() => setActiveTab('catalogue')}
-          onOpenTuteur={handleOpenTutor}
           onOpenPlacement={handleOpenPlacement}
-          isDarkMode={isDarkMode}
+          onOpenTutor={() => handleOpenTutor()}
+          onOpenCourse={handleOpenCourse}
         />
       )}
 
       {/* Main Container Viewport */}
-      <main className={`portal-frame portal-content flex-1 ${activeTab === 'accueil' ? 'pt-12' : ''}`}>
+      <main className={`portal-frame portal-content ${activeTab === 'accueil' ? '' : 'flex-1'}`}>
+        <React.Suspense fallback={<SkeletonLoader label="Chargement…" />}>
         {isAuthenticated && onboarding.required && activeTab === 'initiation' && <div className="px-4 sm:px-6 lg:px-8 py-6">
           <InitiationPathway modules={onboarding.modules} isRead={onboarding.isRead} ready={onboarding.readyForTest} expiresAt={initiationDeadline?.uid === currentProfile.id ? initiationDeadline.expiresAt : undefined} enforced={initiationDeadline?.uid === currentProfile.id && initiationDeadline.enforced} showHeader={false} onReturnPortal={() => setActiveTab('accueil')} onOpen={handleOpenCourse} onTest={handleOpenPlacement} onTutor={() => handleOpenTutor()} onLogout={handleLogout} />
         </div>}
 
         
-        {/* TAB 1: ACCUEIL & INSTITUTIONAL PORTAL */}
-        {activeTab === 'accueil' && (
-          <div className="space-y-12 pb-12">
-            
-            {/* Tutoriels + Captures Téléphone/Ordinateur */}
-            <TutorialSection onExploreCourses={() => setActiveTab('catalogue')} onOpenTuteur={handleOpenTutor} />
-
-            {/* Contenu Local — 51% • ARSP • Préférence nationale */}
-            <ContenuLocalSection
-              onExploreCourses={() => setActiveTab('catalogue')}
-              onOpenTuteur={handleOpenTutor}
-              onSelectPmeDemoAccount={(demoProfile, openModuleId) => {
-                // The public examples never replace the signed-in identity.
-                if (openModuleId) {
-                  const targetMod = courses.find((c) => c.id === openModuleId);
-                  if (targetMod) {
-                    handleOpenCourse(targetMod);
-                    return;
-                  }
-                }
-                setActiveTab('catalogue');
-              }}
-            />
-
-            {/* Quick Access Badges Bar */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                
-                <div 
-                  onClick={() => setActiveTab('catalogue')}
-                  className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-blue-500 transition cursor-pointer flex items-center space-x-3 group"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center font-bold group-hover:scale-110 transition">
-                    <BookOpen className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white">Catalogues des formations</h4>
-                    <p className="text-[11px] text-slate-500">{courses.length} modules disponibles</p>
-                  </div>
-                </div>
-
-                <div 
-                  onClick={() => setActiveTab('demander')}
-                  className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-purple-500 transition cursor-pointer flex items-center space-x-3 group"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950 text-purple-600 flex items-center justify-center font-bold group-hover:scale-110 transition">
-                    <Building2 className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white">Guichet CGPMP</h4>
-                    <p className="text-[11px] text-slate-500">Demandes de renforcement</p>
-                  </div>
-                </div>
-
-                <div 
-                  onClick={() => setActiveTab('textes')}
-                  className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-amber-500 transition cursor-pointer flex items-center space-x-3 group"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 flex items-center justify-center font-bold group-hover:scale-110 transition">
-                    <Scale className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white">Textes Réglementaires</h4>
-                    <p className="text-[11px] text-slate-500">Loi 10/010 & Décrets</p>
-                  </div>
-                </div>
-
-                <div 
-                  onClick={() => handleOpenTutor()}
-                  className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500 transition cursor-pointer flex items-center space-x-3 group"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center font-bold group-hover:scale-110 transition">
-                    <Bot className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white">Tuteur Juridique IA</h4>
-                    <p className="text-[11px] text-slate-500">Assistance instantanée</p>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-
-            {/* Featured Course Highlight */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="bg-gradient-to-r from-blue-900 via-sky-900 to-indigo-950 rounded-3xl p-6 sm:p-10 text-white relative overflow-hidden shadow-xl border border-blue-800/40">
-                <div className="relative z-10 max-w-2xl space-y-4">
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950 inline-flex items-center space-x-1.5 shadow-xs">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Module Prioritaire National</span>
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                    Maîtrise du Contentieux & Recours Devant le Comité de Règlement des Différends (CRD)
-                  </h3>
-                  <p className="text-sm text-slate-200 leading-relaxed">
-                    Formation certifiante accélérée sur les délais impératifs, la saisine non juridictionnelle, les motifs d'irrecevabilité et les décisions de l'ARMP faisant jurisprudence en RDC.
-                  </p>
-                  <div className="pt-2 flex flex-wrap gap-3">
-                    <button
-                      onClick={() => handleOpenCourse(courses[0])}
-                      className="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs hover:bg-amber-300 transition flex items-center space-x-2 shadow-lg"
-                    >
-                      <BookOpen className="w-4 h-4" />
-                      <span>{isAuthenticated ? 'Accéder au Cours' : 'Se Connecter pour Suivre'}</span>
-                    </button>
-                    <button
-                      onClick={() => setPreviewCourse(courses[0])}
-                      className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs backdrop-blur-md transition flex items-center space-x-2"
-                    >
-                      <Eye className="w-4 h-4 text-sky-300" />
-                      <span>Aperçu & Plan de Formation</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Institutional Mentor Banner */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="bg-slate-100 dark:bg-slate-950 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 flex flex-col md:flex-row items-center gap-6 shadow-sm">
-                <img 
-                  src={imgMentor} 
-                  alt="Mentor Juridique ARMP" 
-                  className="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl object-cover border-2 border-amber-400 shadow-md flex-shrink-0"
-                />
-                <div className="space-y-2 flex-1">
-                  <div className="flex items-center space-x-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300 uppercase tracking-wider">
-                      Cellule d'Appui Pédagogique ARMP
-                    </span>
-                  </div>
-                  <h4 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
-                    Un encadrement d'experts juristes assermentés de la commande publique
-                  </h4>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Chaque module ACADEMIA ITECH est conçu et homologué par la DFAT avec des cas pratiques réels issus des marchés des ministères, provinces et régies financières congolaises.
-                  </p>
-                </div>
-                <button
-                  onClick={handleOpenPlacement}
-                  className="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-500/20 transition flex items-center space-x-2 flex-shrink-0"
-                >
-                  <Sparkles className="w-4 h-4 text-amber-300" />
-                  <span>Évaluer mon niveau</span>
-                </button>
-              </div>
-            </div>
-
-          </div>
-        )}
-
         {/* TAB 2: CATALOGUE DES FORMATIONS (AFFICHAGE PAR DÉFAUT EN GRILLE) */}
         {activeTab === 'catalogue' && (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -1382,6 +1212,7 @@ export default function App() {
           )
         )}
 
+        </React.Suspense>
       </main>
 
       {/* Persistent Floating Legal AI Tutor & Direct Call / Voice Dock — Masqué uniquement sur la page Connexion / Création de Compte */}
@@ -1497,18 +1328,18 @@ export default function App() {
         }}
       />
 
-      <PlacementQuizModal
-        isOpen={isPlacementOpen && (!onboarding.required || onboarding.readyForTest)}
+      {isPlacementOpen && (!onboarding.required || onboarding.readyForTest) && <React.Suspense fallback={null}><PlacementQuizModal
+        isOpen
         onClose={() => setIsPlacementOpen(false)}
         currentProfile={currentProfile}
         onUpdateProfileLevel={handleUpdateProfileLevel}
         onSelectModule={handleSelectModuleById}
-      />
+      /></React.Suspense>}
 
       {/* Course Details & Plan Preview Modal (sans entrer à l'apprentissage) */}
-      <CoursePreviewModal
+      {previewCourse && <React.Suspense fallback={null}><CoursePreviewModal
         course={previewCourse}
-        isOpen={!!previewCourse}
+        isOpen
         onClose={() => setPreviewCourse(null)}
         onStartLearning={(course) => {
           setPreviewCourse(null);
@@ -1531,11 +1362,11 @@ export default function App() {
           setPreviewCourse(null);
           setAnimaticCourse(course);
         }}
-      />
+      /></React.Suspense>}
 
-      <CourseAnimaticModal
+      {animaticCourse && <React.Suspense fallback={null}><CourseAnimaticModal
         course={animaticCourse}
-        isOpen={!!animaticCourse}
+        isOpen
         onClose={() => setAnimaticCourse(null)}
         isAuthenticated={isAuthenticated}
         currentProfile={currentProfile}
@@ -1554,10 +1385,10 @@ export default function App() {
           setPreselectedCourseForCgpmp(course);
           setActiveTab('demander');
         }}
-      />
+      /></React.Suspense>}
 
       {isAuthenticated && selectedCourseForPlayer && (!onboarding.required || onboarding.modules.some(module => module.id === selectedCourseForPlayer.id)) && (
-        <CourseWindow
+        <React.Suspense fallback={null}><CourseWindow
           key={`${currentProfile.id}:${selectedCourseForPlayer.id}`}
           course={selectedCourseForPlayer}
           onClose={() => {
@@ -1574,7 +1405,7 @@ export default function App() {
           onCallTutor={(action, tutorId, question) => {
             handleCallTutor(action, tutorId, question);
           }}
-        />
+        /></React.Suspense>
       )}
 
       {/* Institutional Footer */}
