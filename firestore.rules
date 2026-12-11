@@ -84,6 +84,46 @@ service cloud.firestore {
         data.status is string && data.status.size() <= 80;
     }
 
+    // Final-assessment answers live in courseAnswerKeys; course documents are public.
+    function hasNoPublicAnswers(data) {
+      return !('quiz' in data) || (data.quiz is list && data.quiz.size() <= 30 &&
+        (data.quiz.size() <= 0 || !(data.quiz[0].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 1 || !(data.quiz[1].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 2 || !(data.quiz[2].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 3 || !(data.quiz[3].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 4 || !(data.quiz[4].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 5 || !(data.quiz[5].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 6 || !(data.quiz[6].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 7 || !(data.quiz[7].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 8 || !(data.quiz[8].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 9 || !(data.quiz[9].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 10 || !(data.quiz[10].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 11 || !(data.quiz[11].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 12 || !(data.quiz[12].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 13 || !(data.quiz[13].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 14 || !(data.quiz[14].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 15 || !(data.quiz[15].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 16 || !(data.quiz[16].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 17 || !(data.quiz[17].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 18 || !(data.quiz[18].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 19 || !(data.quiz[19].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 20 || !(data.quiz[20].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 21 || !(data.quiz[21].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 22 || !(data.quiz[22].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 23 || !(data.quiz[23].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 24 || !(data.quiz[24].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 25 || !(data.quiz[25].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 26 || !(data.quiz[26].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 27 || !(data.quiz[27].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 28 || !(data.quiz[28].keys().hasAny(['correctIndex', 'explanation']))) &&
+        (data.quiz.size() <= 29 || !(data.quiz[29].keys().hasAny(['correctIndex', 'explanation']))));
+    }
+
+    function isCourseEditor(courseId) {
+      let course = /databases/$(database)/documents/courses/$(courseId);
+      return isAdmin() || (isTrainer() && exists(course) && get(course).data.authorId == request.auth.uid);
+    }
+
     function isValidCourse(data) {
       return data.keys().hasAll(['id', 'code', 'title', 'category']) &&
         data.id is string && data.id.size() <= 128 &&
@@ -139,7 +179,7 @@ service cloud.firestore {
       allow get: if isOwner(userId);
       allow list: if false; // administrative lists go through scoped server endpoints
       allow create: if false; // registration creates profiles on the server
-      allow update: if isOwner(userId) && isValidUser(incoming()) && !incoming().diff(resource.data).affectedKeys().hasAny(['id', 'email', 'role', 'disabled', 'twoFactorEnabled', 'certificates', 'certificationsCount', 'completedCourseIds', 'completedModulesCount', 'quizScoresByCourse', 'totalStudyMinutes', 'studyMinutesByCourse', 'studyMinutesByDay', 'studyTimerAt']);
+      allow update: if isOwner(userId) && isValidUser(incoming()) && !incoming().diff(resource.data).affectedKeys().hasAny(['id', 'email', 'role', 'disabled', 'twoFactorEnabled', 'certificates', 'certificationsCount', 'completedCourseIds', 'completedModulesCount', 'quizScoresByCourse', 'totalStudyMinutes', 'studyMinutesByCourse', 'studyMinutesByDay', 'studyTimerAt', 'completedLessonsByCourse', 'courseProgress', 'lessonCompletedAt', 'assessmentAttempts', 'assignedCourseIds']);
       allow delete: if false;
     }
     match /trainingRequests/{requestId} {
@@ -155,15 +195,25 @@ service cloud.firestore {
     }
     match /courses/{courseId} {
       allow read: if true;
-      allow create: if (isAdmin() || (isTrainer() && incoming().authorId == request.auth.uid)) && isValidId(courseId) && isValidCourse(incoming());
-      allow update: if (isAdmin() || (isTrainer() && resource.data.authorId == request.auth.uid && incoming().authorId == request.auth.uid)) && isValidCourse(incoming());
+      allow create: if (isAdmin() || (isTrainer() && incoming().authorId == request.auth.uid)) && isValidId(courseId) && isValidCourse(incoming()) && hasNoPublicAnswers(incoming());
+      allow update: if (isAdmin() || (isTrainer() && resource.data.authorId == request.auth.uid && incoming().authorId == request.auth.uid)) && isValidCourse(incoming()) && hasNoPublicAnswers(incoming());
       allow delete: if isAdmin();
     }
+    // Private answer keys: course authors and administrators only; the server grades.
+    match /courseAnswerKeys/{courseId} {
+      allow get: if isCourseEditor(courseId);
+      allow list: if false;
+      allow create, update: if isValidId(courseId) && isCourseEditor(courseId) &&
+        incoming().keys().hasOnly(['answers', 'updatedAt', 'updatedBy']) &&
+        incoming().answers is list && incoming().answers.size() <= 30 && incoming().updatedBy == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+
     // Social Feed Posts collection
     match /posts/{postId} {
       allow read: if isSignedIn();
-      allow create: if isSignedIn() && incoming().authorId == request.auth.uid && isValidId(postId) && isValidPost(incoming()) && incoming().likes == 0 && incoming().comments == [] && (!('likedBy' in incoming()) || incoming().likedBy == []);
-      allow update: if isSignedIn() && (resource.data.authorId == request.auth.uid || isAdmin()) && incoming().authorId == resource.data.authorId && isValidPost(incoming()) && !incoming().diff(resource.data).affectedKeys().hasAny(['likes', 'likedBy', 'comments', 'createdAt']);
+      allow create: if isSignedIn() && incoming().authorId == request.auth.uid && incoming().author == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.name && isValidId(postId) && isValidPost(incoming()) && incoming().likes == 0 && incoming().comments == [] && (!('likedBy' in incoming()) || incoming().likedBy == []);
+      allow update: if isSignedIn() && (resource.data.authorId == request.auth.uid || isAdmin()) && incoming().authorId == resource.data.authorId && incoming().author == resource.data.author && isValidPost(incoming()) && !incoming().diff(resource.data).affectedKeys().hasAny(['likes', 'likedBy', 'comments', 'createdAt']);
       allow delete: if isSignedIn() && (resource.data.authorId == request.auth.uid || isAdmin());
     }
 
@@ -171,21 +221,23 @@ service cloud.firestore {
     match /courseQA/{qaId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn() && incoming().authorId == request.auth.uid && isValidId(qaId) && isValidCourseQA(incoming());
-      allow update: if (isAdmin() || isTrainer()) && isValidCourseQA(incoming()) && incoming().authorId == resource.data.authorId;
+      allow update: if (isAdmin() || (isTrainer() && isCourseEditor(resource.data.courseId))) && isValidCourseQA(incoming()) && incoming().authorId == resource.data.authorId && incoming().question == resource.data.question;
       allow delete: if isAdmin();
     }
 
     // Studio Videos collection
     match /studioVideos/{videoId} {
       allow read: if isSignedIn();
-      allow create, update: if (isAdmin() || isTrainer()) && isValidId(videoId) && isValidStudioVideo(incoming());
-      allow delete: if isAdmin() || isTrainer();
+      allow create: if (isAdmin() || (isTrainer() && incoming().authorId == request.auth.uid)) && isValidId(videoId) && isValidStudioVideo(incoming());
+      allow update: if (isAdmin() || (isTrainer() && resource.data.authorId == request.auth.uid && incoming().authorId == request.auth.uid)) && isValidStudioVideo(incoming());
+      allow delete: if isAdmin() || (isTrainer() && resource.data.authorId == request.auth.uid);
     }
 
     // National Quiz Bank collection
     match /quizBank/{questionId} {
-      allow read: if isSignedIn();
-      allow create, update: if (isAdmin() || isTrainer()) && isValidId(questionId) && isValidQuizBank(incoming());
+      allow read: if isAdmin() || isTrainer();
+      allow create: if (isAdmin() || (isTrainer() && incoming().authorId == request.auth.uid)) && isValidId(questionId) && isValidQuizBank(incoming());
+      allow update: if (isAdmin() || (isTrainer() && resource.data.authorId == request.auth.uid && incoming().authorId == request.auth.uid)) && isValidQuizBank(incoming());
       allow delete: if isAdmin();
     }
 
