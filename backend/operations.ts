@@ -8,6 +8,13 @@ import { LEGAL_DOCS } from '../src/data/legalDocsData.js';
 import { courseActivity, gradeCourse, learner, operationalAnalytics, privileged, teaches } from '../shared/operationalStats.js';
 import type { CourseModule, UserProfile } from '../src/types.js';
 import { generateQwenTutor, generateQwenAuthor } from './qwenTutor.js';
+import { mergeAssessmentAnswers } from '../shared/publicCourseCatalog.js';
+
+/** Minimum reading time between two validated chapters of the same module. */
+export const LESSON_MIN_SECONDS = 20;
+/** Final-assessment attempts allowed per module and per 24-hour window. */
+export const ASSESSMENT_ATTEMPTS_PER_DAY = 3;
+const DAY_MS = 86_400_000;
 
 const fail = (status: number, message: string) => Object.assign(new Error(message), { status });
 const validId = (value: unknown) => typeof value === 'string' && /^[\w-]{1,128}$/.test(value);
@@ -18,6 +25,18 @@ export function createOperationsRouter(deps: { authenticate?: RequestHandler; db
   const profile = async (id: string) => { const s = await db().collection('users').doc(id).get(); if (!s.exists) throw fail(404, 'Profil introuvable.'); return { ...s.data(), id } as UserProfile; };
   const catalog = async () => { const remote = await db().collection('courses').get(); const map = new Map(COURSES_DATA.map(c => [c.id, c])); remote.docs.forEach((d: any) => { map.set(d.id, { ...d.data(), id: d.id }); }); return [...map.values()]; };
   const course = async (id: string) => { if (!validId(id)) throw fail(400, 'Module invalide.'); const c = (await catalog()).find(c => c.id === id); if (!c) throw fail(404, 'Module introuvable.'); return c; };
+  // Published course documents carry questions only; the private key restores the answers for grading.
+  const gradableCourse = async (id: string) => {
+    const c = await course(id);
+    if (!Array.isArray(c.quiz) || c.quiz.every(q => Number.isInteger(q.correctIndex))) return c;
+    const key = (await db().collection('courseAnswerKeys').doc(c.id).get()).data();
+    // An edited built-in module keeps the official key of its unchanged questions.
+    const official = new Map((COURSES_DATA.find(s => s.id === c.id)?.quiz || []).map(q => [q.question, q]));
+    const keyed = mergeAssessmentAnswers(c, key?.answers);
+    const merged = { ...keyed, quiz: keyed.quiz.map(q => Number.isInteger(q.correctIndex) && q.correctIndex >= 0 ? q : { ...q, ...(official.has(q.question) ? { correctIndex: official.get(q.question)!.correctIndex, explanation: official.get(q.question)!.explanation } : {}) }) };
+    if (!merged.quiz.every(q => Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex < q.options.length)) throw fail(409, 'Le corrigé de cette évaluation n’est pas encore publié. Contactez le formateur.');
+    return merged;
+  };
   const staff = async (req: any, c?: CourseModule) => { const p = await profile(req.identity.uid); if (!privileged(p.role) && !(p.role === 'formateur' && (!c || teaches(p, c)))) throw fail(403, 'Module hors de votre périmètre de formation.'); return p; };
   const list = async (name: string) => (await db().collection(name).get()).docs.map((d: any) => ({ ...d.data(), id: d.id }));
   router.use(deps.authenticate || authenticate, (_req, res, next) => { res.set('Cache-Control', 'private, no-store'); next(); });
@@ -83,7 +102,7 @@ export function createOperationsRouter(deps: { authenticate?: RequestHandler; db
     await db().collection('analyticsReports').doc(report.id).set(report); res.status(201).json(report);
   }));
   router.post('/courses/:id/attempt', wrap(async (req,res) => {
-    const c=await course(req.params.id); let result; try { result=gradeCourse(c,req.body.answers); } catch (e:any) { throw fail(400,e.message); }
+    const c=await gradableCourse(req.params.id); let result; try { result=gradeCourse(c,req.body.answers); } catch (e:any) { throw fail(400,e.message); }
     const uid=req.identity.uid, userRef=db().collection('users').doc(uid), attemptRef=db().collection('courseAttempts').doc();
     const certId=createHash('sha256').update(`${uid}:${c.id}`).digest('hex').slice(0,24);
     const updated=await db().runTransaction(async (tx:any) => {
@@ -91,15 +110,40 @@ export function createOperationsRouter(deps: { authenticate?: RequestHandler; db
       if (!privileged(p.role) && p.role !== 'formateur' && c.targetAudience?.length && !c.targetAudience.includes(p.role) && c.level !== 'Fondamental') throw fail(403,'Ce module ne correspond pas à votre parcours.');
       const read=new Set((p.completedLessonsByCourse?.[c.id] || []).filter((i:number) => Number.isInteger(i) && i>=0 && i<c.lessons.length));
       if (read.size<c.lessons.length) throw fail(409,'Validez chaque chapitre avant de passer l’évaluation finale.');
+      const now=Date.now(), previous=p.assessmentAttempts?.[c.id];
+      const windowStart=previous && now-previous.windowStart<DAY_MS ? previous.windowStart : now;
+      const used=windowStart===previous?.windowStart ? previous.count || 0 : 0;
+      if (!privileged(p.role) && p.role !== 'formateur' && used>=ASSESSMENT_ATTEMPTS_PER_DAY) throw fail(429,`Vous avez utilisé vos ${ASSESSMENT_ATTEMPTS_PER_DAY} tentatives pour ce module. Relisez les chapitres et réessayez après le ${new Date(windowStart+DAY_MS).toLocaleString('fr-FR',{timeZone:'Africa/Kinshasa'})}.`);
       const verified=canonical.exists ? canonical.data() : null;
-      const issued=verified || (result.passed ? {id:`CERT-${certId}`,courseId:c.id,courseCode:c.code,courseTitle:c.title,score:result.score,issuedAt:new Date().toISOString(),sealNumber:`ACADEMIA-${certId.toUpperCase()}`,source:'server-assessment',status:'pedagogical'} : null);
+      const issued=verified || (result.passed ? {id:`CERT-${certId}`,name:p.name || '',courseId:c.id,courseCode:c.code,courseTitle:c.title,score:result.score,issuedAt:new Date().toISOString(),sealNumber:`ACADEMIA-${certId.toUpperCase()}`,source:'server-assessment',status:'pedagogical'} : null);
       const certs=[...(p.certificates || []).filter((cert:any)=>cert.courseId!==c.id),...(issued?[issued]:[])];
       const completed=[...new Set([...(p.completedCourseIds || []),...(result.passed ? [c.id]:[])])];
-      const patch={ quizScoresByCourse:{...(p.quizScoresByCourse || {}),[c.id]:result.score}, completedCourseIds:completed, completedModulesCount:completed.length, certificates:certs, certificationsCount:certs.length };
+      const patch={ quizScoresByCourse:{...(p.quizScoresByCourse || {}),[c.id]:result.score}, completedCourseIds:completed, completedModulesCount:completed.length, certificates:certs, certificationsCount:certs.length, assessmentAttempts:{...(p.assessmentAttempts || {}),[c.id]:{count:used+1,windowStart}} };
       if(result.passed) tx.set(db().collection('courseCertificates').doc(certId),{...certs.find(cert=>cert.courseId===c.id),profileId:uid,source:'server-assessment'}, {merge:true});
       tx.update(userRef,patch); tx.set(attemptRef,{ ...result,id:attemptRef.id,courseId:c.id,profileId:uid,createdAt:new Date().toISOString() }); return {...p,...patch,id:uid};
     });
-    res.json({ ...result, profile:updated, certificate:updated.certificates.find((cert:any) => cert.courseId===c.id) || null });
+    // A failed attempt only says which questions were wrong; the corrected key is revealed after success.
+    const answers=req.body.answers as number[];
+    const review=c.quiz.map((q,i)=>result.passed ? {correct:answers[i]===q.correctIndex,correctIndex:q.correctIndex,explanation:q.explanation || ''} : {correct:answers[i]===q.correctIndex});
+    res.json({ ...result, review, profile:updated, certificate:updated.certificates.find((cert:any) => cert.courseId===c.id) || null });
+  }));
+  router.post('/courses/:id/lessons/:index/complete', wrap(async (req,res) => {
+    const c=await course(req.params.id), index=Number(req.params.index);
+    if (!Number.isInteger(index) || index<0 || index>=c.lessons.length) throw fail(400,'Chapitre invalide.');
+    const ref=db().collection('users').doc(req.identity.uid);
+    const patch=await db().runTransaction(async (tx:any) => {
+      const s=await tx.get(ref); if(!s.exists) throw fail(404,'Profil introuvable.'); const p=s.data(), now=Date.now();
+      const done=new Set<number>((p.completedLessonsByCourse?.[c.id] || []).filter((i:number) => Number.isInteger(i) && i>=0 && i<c.lessons.length));
+      if (!done.has(index)) {
+        const last=p.lessonCompletedAt?.[c.id] || 0;
+        if (!privileged(p.role) && p.role !== 'formateur' && now-last<LESSON_MIN_SECONDS*1000) throw fail(429,'Prenez le temps de lire ce chapitre avant de le valider.');
+        done.add(index);
+      }
+      const list=[...done].sort((a,b)=>a-b), pct=Math.round(list.length/c.lessons.length*100);
+      const next={ completedLessonsByCourse:{...(p.completedLessonsByCourse || {}),[c.id]:list}, courseProgress:{...(p.courseProgress || {}),[c.id]:Math.max(p.courseProgress?.[c.id] || 0,pct)}, lessonCompletedAt:{...(p.lessonCompletedAt || {}),[c.id]:now} };
+      tx.update(ref,next); return next;
+    });
+    res.json({ completedLessonsByCourse:patch.completedLessonsByCourse, courseProgress:patch.courseProgress });
   }));
   router.post('/courses/:id/study', wrap(async (req,res) => {
     const c=await course(req.params.id), seconds=req.body.seconds;

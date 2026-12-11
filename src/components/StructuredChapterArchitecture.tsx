@@ -332,7 +332,8 @@ III. CADRE DE SAISINE (EN CAS DE CONTESTATION)
   ];
 
   // Build 4 targeted chapter quiz questions
-  const baseCourseQuiz = Array.isArray(course.quiz) ? course.quiz : [];
+  // Final-assessment answers are not sent to learners: only practice items with their own key are reused.
+  const baseCourseQuiz = (Array.isArray(course.quiz) ? course.quiz : []).filter(q => Number.isInteger(q.correctIndex));
   const quizQuestions: ChapterQuickQuizItem[] = [
     {
       question: `Cas pratique (Enjeu du chapitre « ${lessonTitle} ») : Que se passe-t-il si une Autorité Contractante engage cette étape sans respecter l'ancrage réglementaire (${keyArts[0]}) ?`,

@@ -476,6 +476,8 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
   };
 
   const [quizBusy,setQuizBusy] = useState(false);
+  // Server correction: success reveals the key, a failed attempt only marks wrong questions.
+  const [quizReview,setQuizReview] = useState<{correct:boolean;correctIndex?:number;explanation?:string}[]>([]);
   const [documentError,setDocumentError] = useState<string | null>(null);
   const verifiedCertificate = currentProfile.certificates?.find(cert => cert.courseId === course.id && (cert as any).source === 'server-assessment');
   const submitQuiz = async () => {
@@ -483,7 +485,7 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
     setQuizBusy(true); setDocumentError(null);
     try {
       const result=await operationsApi(`/courses/${course.id}/attempt`,{answers:safeQuiz.map((_,i)=>selectedAnswers[i])});
-      setQuizScore(result.score); setIsQuizSubmitted(true);
+      setQuizReview(Array.isArray(result.review) ? result.review : []); setQuizScore(result.score); setIsQuizSubmitted(true);
       if(result.passed) await onCompleteModule(course.id,result.score);
     } catch(error) {setDocumentError(error instanceof Error ? error.message : 'Évaluation non enregistrée.');}
     finally {setQuizBusy(false);}
@@ -1735,8 +1737,9 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
                             {(Array.isArray(q.options) ? q.options : []).map((opt, optIdx) => {
                               const isPicked = picked === optIdx;
                               let btnClass = "border-slate-800 bg-slate-850 hover:bg-slate-800 text-slate-300";
+                              const review = quizReview[qIdx];
                               if (isQuizSubmitted) {
-                                if (optIdx === q.correctIndex) {
+                                if (review?.correctIndex === optIdx || (isPicked && review?.correct)) {
                                   btnClass = "border-emerald-500 bg-emerald-950/60 text-emerald-200 font-bold";
                                 } else if (isPicked) {
                                   btnClass = "border-rose-500 bg-rose-950/60 text-rose-200";
@@ -1758,9 +1761,9 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
                             })}
                           </div>
 
-                          {isQuizSubmitted && (
-                            <div className={`p-3 rounded-xl text-xs ${picked === q.correctIndex ? 'bg-emerald-950/40 text-emerald-300 border border-emerald-800' : 'bg-amber-950/40 text-amber-300 border border-amber-800'} ml-0 sm:ml-9`}>
-                              <b>{picked === q.correctIndex ? '✓ Réponse exacte' : '✗ Réponse incorrecte'}</b> — {q.explanation}
+                          {isQuizSubmitted && quizReview[qIdx] && (
+                            <div className={`p-3 rounded-xl text-xs ${quizReview[qIdx].correct ? 'bg-emerald-950/40 text-emerald-300 border border-emerald-800' : 'bg-amber-950/40 text-amber-300 border border-amber-800'} ml-0 sm:ml-9`}>
+                              <b>{quizReview[qIdx].correct ? '✓ Réponse exacte' : '✗ Réponse incorrecte'}</b>{quizReview[qIdx].explanation ? <> — {quizReview[qIdx].explanation}</> : ' — Relisez le chapitre correspondant avant votre prochaine tentative.'}
                             </div>
                           )}
                         </div>
@@ -1789,7 +1792,7 @@ export const CourseWindow: React.FC<CourseWindowProps> = ({
                         {quizScore < 70 ? (
                           <button
                             onClick={() => {
-                              setIsQuizSubmitted(false);
+                              setIsQuizSubmitted(false); setQuizReview([]);
                               setSelectedAnswers({});
                               setMode('reading');
                             }}

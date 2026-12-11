@@ -7,7 +7,7 @@ const c=buildCourseCatalog()[0];
 const records=new Map<string,any>();
 records.set('users/learner',{id:'learner',role:'particulier',name:'Esther',institution:'ARMP',email:'private@example.cd',completedLessonsByCourse:{[c.id]:c.lessons.map((_,i)=>i)}});
 records.set('users/stranger',{id:'stranger',role:'particulier',name:'David'});
-records.set('users/trainer',{id:'trainer',role:'formateur',name:'Trainer',registeredCourseIds:[c.id]});
+records.set('users/trainer',{id:'trainer',role:'formateur',name:'Trainer',assignedCourseIds:[c.id]});
 records.set('posts/post-1',{id:'post-1',authorId:'stranger',content:'Bonjour',likes:0,likedBy:[],comments:[]});
 let seq=0;
 function reference(name:string,id:string) {const key=`${name}/${id}`;return {id,key,get:async()=>({exists:records.has(key),data:()=>records.get(key)}),set:async(data:any)=>records.set(key,data),update:async(data:any)=>records.set(key,{...records.get(key),...data})};}
@@ -68,4 +68,48 @@ test('published initiation revisions are used for grading instead of the bundled
    assert.equal(response.status,200);
    const result=await response.json();assert.equal(result.score,100);
  } finally {records.delete(`courses/${module.id}`);records.set('users/stranger',previous);}
+});
+
+// Fixtures for the tests below, added after the profile-scope test has run.
+const addScopeFixtures=()=>{
+ records.set('users/selfassigned',{id:'selfassigned',role:'formateur',name:'Self',registeredCourseIds:[c.id]});
+ records.set('users/reader',{id:'reader',role:'particulier',name:'Lecteur'});
+ records.set('users/limited',{id:'limited',role:'particulier',name:'Limite',completedLessonsByCourse:{[c.id]:c.lessons.map((_,i)=>i)}});
+};
+test('a trainer cannot widen their scope from their own profile',async()=>{
+ addScopeFixtures();
+ const self=await(await request('/profiles','selfassigned')).json();assert.equal(self.profiles.length,0);
+});
+test('failed attempts hide the answer key; success reveals the correction',async()=>{
+ const wrong=c.quiz.map(q=>(q.correctIndex+1)%q.options.length);
+ const failed=await(await request(`/courses/${c.id}/attempt`,'limited',{answers:wrong})).json();
+ assert.equal(failed.passed,false);assert.ok(failed.review.every((r:any)=>r.correct===false && !('correctIndex' in r) && !('explanation' in r)));
+ const passed=await(await request(`/courses/${c.id}/attempt`,'limited',{answers:c.quiz.map(q=>q.correctIndex)})).json();
+ assert.equal(passed.passed,true);assert.deepEqual(passed.review.map((r:any)=>r.correctIndex),c.quiz.map(q=>q.correctIndex));
+ assert.equal(passed.certificate.name,'Limite');
+});
+test('final-assessment attempts are limited per day',async()=>{
+ const wrong=c.quiz.map(q=>(q.correctIndex+1)%q.options.length);
+ records.set('users/limited',{...records.get('users/limited'),assessmentAttempts:{}});
+ for(let i=0;i<3;i++) assert.equal((await request(`/courses/${c.id}/attempt`,'limited',{answers:wrong})).status,200);
+ const blocked=await request(`/courses/${c.id}/attempt`,'limited',{answers:c.quiz.map(q=>q.correctIndex)});
+ assert.equal(blocked.status,429);
+});
+test('chapters are validated by the server with a minimum reading time',async()=>{
+ const first=await request(`/courses/${c.id}/lessons/0/complete`,'reader',{});assert.equal(first.status,200);
+ const body=await first.json();assert.deepEqual(body.completedLessonsByCourse[c.id],[0]);
+ assert.equal((await request(`/courses/${c.id}/lessons/1/complete`,'reader',{})).status,429);
+ assert.equal((await request(`/courses/${c.id}/lessons/0/complete`,'reader',{})).status,200);
+ assert.equal((await request(`/courses/${c.id}/lessons/999/complete`,'reader',{})).status,400);
+ records.set('users/reader',{...records.get('users/reader'),lessonCompletedAt:{[c.id]:Date.now()-21000}});
+ const second=await(await request(`/courses/${c.id}/lessons/1/complete`,'reader',{})).json();assert.deepEqual(second.completedLessonsByCourse[c.id],[0,1]);
+});
+test('a published course is graded with its private answer key',async()=>{
+ const {splitAssessmentAnswers}=await import('../shared/publicCourseCatalog');
+ const custom={...c,id:'CUSTOM-1',code:'CUS-1'};const {course:publicCourse,answerKey}=splitAssessmentAnswers(custom);
+ records.set('courses/CUSTOM-1',publicCourse);
+ records.set('users/custom',{id:'custom',role:'particulier',name:'Awa',completedLessonsByCourse:{'CUSTOM-1':c.lessons.map((_,i)=>i)}});
+ assert.equal((await request('/courses/CUSTOM-1/attempt','custom',{answers:c.quiz.map(q=>q.correctIndex)})).status,409);
+ records.set('courseAnswerKeys/CUSTOM-1',{answers:answerKey});
+ const graded=await(await request('/courses/CUSTOM-1/attempt','custom',{answers:c.quiz.map(q=>q.correctIndex)})).json();assert.equal(graded.score,100);
 });

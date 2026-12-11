@@ -4,8 +4,9 @@ export const learner = (p: Partial<UserProfile>) => !['super_admin', 'dfat_admin
 export function courseActivity(p: Partial<UserProfile>, c: Pick<CourseModule, 'id' | 'code'>) {
   return [c.id, c.code].some(id => (p.registeredCourseIds || []).includes(id) || (p.assignedCourseIds || []).includes(id) || (p.completedCourseIds || []).includes(id) || (p.courseProgress?.[id] || 0) > 0 || (p.completedLessonsByCourse?.[id] || []).length > 0 || typeof p.quizScoresByCourse?.[id] === 'number') || p.certificates?.some(cert => cert.courseId === c.id) || false;
 }
+/** Trainer scope: authored modules, or modules assigned by an administrator (assignedCourseIds is server-owned). */
 export function teaches(p: Partial<UserProfile>, c: Partial<CourseModule>) {
-  return privileged(p.role) || p.role === 'formateur' && (c.authorId === p.id || c.trainerId === p.id || c.createdBy === p.id || [c.id, c.code].some(id => !!id && [...(p.registeredCourseIds || []), ...(p.assignedCourseIds || [])].includes(id)));
+  return privileged(p.role) || p.role === 'formateur' && (c.authorId === p.id || c.trainerId === p.id || c.createdBy === p.id || [c.id, c.code].some(id => !!id && (p.assignedCourseIds || []).includes(id)));
 }
 export function learnerCourse(p: UserProfile, c: CourseModule) {
   const certificate = p.certificates?.find(cert => cert.courseId === c.id);

@@ -27,6 +27,7 @@ import {
 } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 import { profileWriteData } from './utils/profileMediaSync';
+import { mergeAssessmentAnswers, splitAssessmentAnswers } from '../shared/publicCourseCatalog';
 import {
   UserProfile,
   TrainingRequest,
@@ -164,7 +165,10 @@ export async function saveCustomCourseToFirestore(course: CourseModule): Promise
   if (!auth.currentUser) throw new Error('Connexion requise pour publier un module.');
   const path = `courses/${course.id}`;
   try {
-    await setDoc(doc(db, 'courses', course.id), { ...course, authorId: course.authorId || auth.currentUser.uid }, { merge: true });
+    // The public document keeps the questions; the private key keeps answers and explanations.
+    const { course: publicCourse, answerKey } = splitAssessmentAnswers(course);
+    await setDoc(doc(db, 'courses', course.id), JSON.parse(JSON.stringify({ ...publicCourse, authorId: course.authorId || auth.currentUser.uid })), { merge: true });
+    await setDoc(doc(db, 'courseAnswerKeys', course.id), { answers: answerKey, updatedAt: new Date().toISOString(), updatedBy: auth.currentUser.uid });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
@@ -176,7 +180,18 @@ export async function fetchCustomCoursesFromFirestore(): Promise<CourseModule[]>
     const snap = await getDocs(collection(db, 'courses'));
     const list: CourseModule[] = [];
     snap.forEach(d => list.push(normalizeStorageUrls(d.data()) as CourseModule));
-    return list;
+    // Authors and administrators reload their private answer keys to edit assessments.
+    const user = auth.currentUser;
+    if (!user) return list;
+    const role = (await user.getIdTokenResult().catch(() => null))?.claims?.role;
+    const admin = role === 'super_admin' || role === 'dfat_admin';
+    return Promise.all(list.map(async course => {
+      if (!admin && course.authorId !== user.uid) return course;
+      try {
+        const key = await getDoc(doc(db, 'courseAnswerKeys', course.id));
+        return key.exists() ? mergeAssessmentAnswers(course, key.data().answers) : course;
+      } catch { return course; }
+    }));
   } catch (error) {
     console.warn('Could not fetch custom courses from Firestore:', error);
     throw error;
@@ -250,7 +265,7 @@ export async function saveStudioVideoToFirestore(video: StudioVideoItem): Promis
   if (!auth.currentUser) return;
   const path = `studioVideos/${video.id}`;
   try {
-    const clean = JSON.parse(JSON.stringify(video));
+    const clean = JSON.parse(JSON.stringify({ ...video, authorId: (video as any).authorId || auth.currentUser.uid }));
     await setDoc(doc(db, 'studioVideos', video.id), clean, { merge: true });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
@@ -275,7 +290,7 @@ export async function saveQuizBankItemToFirestore(item: QuizBankItem): Promise<v
   if (!auth.currentUser) return;
   const path = `quizBank/${item.id}`;
   try {
-    const clean = JSON.parse(JSON.stringify(item));
+    const clean = JSON.parse(JSON.stringify({ ...item, authorId: (item as any).authorId || auth.currentUser.uid }));
     await setDoc(doc(db, 'quizBank', item.id), clean, { merge: true });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
