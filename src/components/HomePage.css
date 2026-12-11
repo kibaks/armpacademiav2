@@ -1,0 +1,123 @@
+/* Home page. Palette drawn from the ARMP navy and the flag of the DRC. */
+.home {
+  --ink: #0c3b7c;
+  --ink-deep: #082a59;
+  --text: #1d2939;
+  --muted: #526077;
+  --paper: #f5f7fa;
+  --surface: #ffffff;
+  --sky: #2b8fd9;
+  --flag-sky: #007fff;
+  --flag-yellow: #f7d618;
+  --flag-red: #ce1021;
+  --line: #d9e0ea;
+  font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  color: var(--text);
+  background: var(--paper);
+}
+.dark .home {
+  --ink: #b9d4ff;
+  --text: #e4e9f1;
+  --muted: #a3afc2;
+  --paper: #0d1626;
+  --surface: #131f33;
+  --line: #26344d;
+}
+
+.home-serif { font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif; }
+.home-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+@media (min-width: 1024px) { .home-wrap { padding: 0 40px; } }
+
+.home-h1 { font-size: clamp(2rem, 1.35rem + 2.8vw, 3.125rem); line-height: 1.14; font-weight: 600; letter-spacing: -0.025em; color: var(--ink); max-width: 18ch; text-wrap: balance; }
+.home-h2 { font-size: clamp(1.5rem, 1.2rem + 1.3vw, 2.125rem); line-height: 1.22; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); max-width: 28ch; text-wrap: balance; }
+.home-h3 { font-size: 1.0625rem; line-height: 1.4; font-weight: 600; color: var(--text); margin-top: 20px; }
+.home-lead { font-size: 1.0625rem; line-height: 1.7; color: var(--muted); max-width: 36em; margin-top: 20px; }
+.home-body { font-size: 0.9375rem; line-height: 1.7; color: var(--muted); margin-top: 8px; }
+.home-measure { max-width: 34em; margin-top: 16px; }
+.home-note { font-size: 0.9375rem; color: var(--muted); margin-top: 20px; }
+
+.home-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.home-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 6px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: background-color .15s, color .15s, border-color .15s; }
+.home-btn-primary { background: var(--ink); color: #fff; }
+.home-btn-primary:hover { background: var(--ink-deep); }
+.dark .home-btn-primary { background: #2b6fd0; }
+.dark .home-btn-primary:hover { background: #3b7fe0; }
+.home-btn-quiet { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.home-btn-quiet:hover { border-color: var(--ink); }
+.home-link { margin-top: 40px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; cursor: pointer; }
+.home-link:hover { text-decoration-thickness: 2px; }
+.home :is(button, a):focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+
+/* Hero */
+.home-hero { position: relative; background: var(--surface); padding: 56px 0 72px; }
+.home-hero-grid { display: grid; gap: 40px; align-items: center; }
+@media (min-width: 1024px) {
+  .home-hero { padding: 80px 0 96px; }
+  .home-hero-grid { grid-template-columns: 1fr 1fr; gap: 64px; }
+}
+.home-hero-media img { display: block; width: 100%; height: auto; aspect-ratio: 1376 / 768; object-fit: cover; border-radius: 8px; }
+/* The diagonal of the flag, once, as the hero's lower edge. */
+.home-flag {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 12px;
+  background: linear-gradient(115deg, var(--flag-sky) 0 14%, var(--flag-yellow) 14% 14.8%, var(--flag-red) 14.8% 17.6%, var(--flag-yellow) 17.6% 18.4%, var(--flag-sky) 18.4% 100%);
+}
+
+/* Sections */
+.home-section { padding: 88px 0; }
+.home-tint { background: var(--surface); }
+
+.home-audiences { display: grid; gap: 48px 32px; margin-top: 48px; }
+@media (min-width: 640px) { .home-audiences { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .home-audiences { grid-template-columns: repeat(3, 1fr); } }
+.home-audience-media { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 6px; background: #e6eef8; }
+.dark .home-audience-media { background: #1b2a44; }
+.home-audience-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.home-audience-media.is-cutout img { object-fit: contain; object-position: center bottom; }
+
+/* The route: the life of a contract */
+.home-route { background: var(--ink-deep); padding: 96px 0; color: #fff; }
+.home-on-dark { color: #fff; }
+.home-on-dark-muted { color: #b8c8e2; }
+.home-stages { list-style: none; margin: 56px 0 0; padding: 0; display: grid; gap: 0; position: relative; }
+.home-stages::before { content: ''; position: absolute; left: 17px; top: 18px; bottom: 18px; width: 2px; background: rgba(255,255,255,.18); }
+.home-stage-btn { display: grid; grid-template-columns: 36px 1fr; column-gap: 20px; width: 100%; text-align: left; padding: 0 0 32px; cursor: pointer; color: inherit; border-radius: 6px; }
+.home-stage-num { grid-row: span 3; position: relative; z-index: 1; width: 36px; height: 36px; border-radius: 50%; background: var(--flag-yellow); color: var(--ink-deep); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.home-stage-title { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; padding-top: 6px; }
+.home-stage-detail { font-size: 0.875rem; line-height: 1.65; color: #c9d6ea; margin-top: 6px; }
+.home-stage-law { font-size: 0.875rem; color: var(--flag-yellow); margin-top: 10px; }
+.home-stage-btn:hover .home-stage-title { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.home-route .home-stage-btn:focus-visible { outline-color: var(--flag-yellow); }
+@media (min-width: 1100px) {
+  .home-stages { grid-template-columns: repeat(7, 1fr); gap: 20px; }
+  .home-stages::before { left: 18px; right: 18px; top: 17px; bottom: auto; width: auto; height: 2px; }
+  .home-stage-btn { grid-template-columns: 1fr; padding: 0; }
+  .home-stage-num { grid-row: auto; margin-bottom: 18px; }
+}
+
+/* Steps */
+.home-steps { list-style: none; padding: 0; margin: 48px 0 0; display: grid; gap: 40px 32px; }
+@media (min-width: 640px) { .home-steps { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .home-steps { grid-template-columns: repeat(4, 1fr); } }
+.home-step { border-top: 2px solid var(--ink); padding-top: 16px; }
+.home-step-num { font-size: 1.75rem; font-weight: 600; color: var(--ink); line-height: 1; }
+.home-step .home-h3 { margin-top: 12px; }
+
+/* Local content */
+.home-split { display: grid; gap: 48px; align-items: start; }
+@media (min-width: 1024px) { .home-split { grid-template-columns: 7fr 5fr; gap: 80px; } }
+.home-split .home-btn { margin-top: 32px; }
+.home-facts { margin: 0; }
+.home-facts > div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 16px; padding: 20px 0; border-top: 1px solid var(--line); }
+.home-facts > div:last-child { border-bottom: 1px solid var(--line); }
+.home-facts dt { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); line-height: 1.15; }
+.home-facts dd { margin: 0; font-size: 0.9375rem; line-height: 1.5; color: var(--muted); padding-top: 4px; }
+
+/* Closing */
+.home-close { display: grid; gap: 40px; align-items: center; }
+@media (min-width: 1024px) { .home-close { grid-template-columns: 320px 1fr; gap: 72px; } }
+/* 2:3 crop on the right of the square photo: keeps the face, leaves out the desk name plate. */
+.home-close-img { width: 100%; max-width: 320px; height: auto; aspect-ratio: 2 / 3; object-fit: cover; object-position: 100% 0; border-radius: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .home * { transition: none !important; }
+}

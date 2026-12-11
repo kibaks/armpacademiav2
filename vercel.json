@@ -3,6 +3,12 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "installCommand": "npm install --legacy-peer-deps",
+  "images": {
+    "sizes": [400, 640, 960, 1376],
+    "formats": ["image/avif", "image/webp"],
+    "minimumCacheTTL": 2678400,
+    "localPatterns": [{ "pathname": "^/assets/.*$" }]
+  },
   "rewrites": [
     {
       "source": "/confidentialite",
