@@ -1,14 +1,17 @@
 import { put as putBlob, get as getBlob, del as deleteBlob } from '@vercel/blob';
 import { preparePrivateSpace, PRIVATE_SPACE_HOST, transientHuggingFaceError } from './huggingFaceSpace.js';
 import { trustedHuggingFaceEndpoint } from './huggingFaceEndpoint.js';
+import { neonObjectStore, neonStorageConfigured, type ObjectStore } from './neonStorage.js';
 /** Private HF JSON transport and durable, owner-checked cache used by MuseTalk routes. */
 const PART_BYTES = 450_000;
 const MAX_BYTES = 24_000_000;
 // Completed recordings are learning material, not a one-day generation lease.
 export const RETAINED_VIDEO_EXPIRY = Number.MAX_SAFE_INTEGER;
-export function retainedTutorVideo(job: any) {
+export function retainedTutorVideo(job: any, env: NodeJS.ProcessEnv = process.env) {
   return job?.status === 'COMPLETED' &&
-    ((typeof job.videoBlobPath === 'string' && job.videoBlobPath.length > 0) ||
+    ((typeof job.videoObjectKey === 'string' && job.videoObjectKey.length > 0) ||
+     // Once Neon storage replaces Vercel Blob, old Blob recordings are no longer read: they are generated again.
+     (typeof job.videoBlobPath === 'string' && job.videoBlobPath.length > 0 && !neonStorageConfigured(env)) ||
      (Number.isInteger(job.videoParts) && job.videoParts > 0 && job.videoParts <= 54));
 }
 export const isHuggingFaceVideo = (env: NodeJS.ProcessEnv) => env.MUSETALK_PROVIDER === 'huggingface';
@@ -42,8 +45,18 @@ export async function huggingFaceVideoRequest(endpoint: URL, key: string, path: 
   return Response.json(result.body || {}, {status});
 }
 
-export async function saveVideoPayload(ref: any, kind: 'audio' | 'video', bytes: Buffer, blobOps = {put:putBlob,del:deleteBlob}) {
+const objectKey = (id: string, kind: 'audio' | 'video') => `academia/tutor/${id}/${kind}.${kind==='video'?'mp4':'mp3'}`;
+
+export async function saveVideoPayload(ref: any, kind: 'audio' | 'video', bytes: Buffer, blobOps = {put:putBlob,del:deleteBlob}, objects?: ObjectStore) {
   if (!bytes.length || bytes.length > MAX_BYTES) throw new Error('Payload size exceeded');
+  if(objects || neonStorageConfigured()) {
+    if(!/^[a-f0-9]{64}$/.test(ref.id))throw new Error('Invalid video identifier');
+    const store=objects ?? neonObjectStore(), key=objectKey(ref.id,kind);
+    await store.put(key,bytes,kind==='video'?'video/mp4':'audio/mpeg');
+    try {await ref.update({[`${kind}ObjectKey`]:key,[`${kind}Bytes`]:bytes.length,hfCacheExpiresAt:kind==='video'?RETAINED_VIDEO_EXPIRY:Date.now()+86400000});}
+    catch(error){await store.del(key).catch(()=>{});throw error;}
+    return;
+  }
   if(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID) {
     if(!/^[a-f0-9]{64}$/.test(ref.id))throw new Error('Invalid video identifier');
     const blob=await blobOps.put(`academia/tutor/${ref.id}/${kind}.${kind==='video'?'mp4':'mp3'}`,bytes,{access:'private',addRandomSuffix:true,contentType:kind==='video'?'video/mp4':'audio/mpeg'});
@@ -57,7 +70,16 @@ export async function saveVideoPayload(ref: any, kind: 'audio' | 'video', bytes:
   await ref.update({[`${kind}Parts`]:count,[`${kind}Bytes`]:bytes.length,hfCacheExpiresAt:kind==='video'?RETAINED_VIDEO_EXPIRY:Date.now()+86400000});
 }
 
-export async function loadVideoPayload(ref: any, job: any, kind: 'audio' | 'video', blobOps={get:getBlob}) {
+export async function loadVideoPayload(ref: any, job: any, kind: 'audio' | 'video', blobOps={get:getBlob}, objects?: ObjectStore) {
+  const storedKey=job[`${kind}ObjectKey`];
+  if(typeof storedKey==='string') {
+    if(!/^[a-f0-9]{64}$/.test(ref.id)||storedKey!==objectKey(ref.id,kind))throw new Error('Invalid media path');
+    const bytes=await (objects ?? neonObjectStore()).get(storedKey);
+    if(!bytes)throw new Error('Missing media');
+    if(bytes.length>MAX_BYTES)throw new Error('Payload size exceeded');
+    if(bytes.length!==job[`${kind}Bytes`])throw new Error('Incomplete cached media');
+    return bytes;
+  }
   const blobPath=job[`${kind}BlobPath`];
   if(typeof blobPath==='string') {
     if(!/^[a-f0-9]{64}$/.test(ref.id)||!blobPath.startsWith(`academia/tutor/${ref.id}/`))throw new Error('Invalid media path');
@@ -88,7 +110,8 @@ export async function purgeExpiredVideoCache(db: any) {
       await entry.ref.update({hfCacheExpiresAt:RETAINED_VIDEO_EXPIRY});
       continue;
     }
-    for(const kind of ['audio','video']) {
+    for(const kind of ['audio','video'] as const) {
+      const key=job[`${kind}ObjectKey`];if(typeof key==='string' && key===objectKey(entry.id,kind) && neonStorageConfigured())await neonObjectStore().del(key);
       const blobPath=job[`${kind}BlobPath`];if(typeof blobPath==='string' && blobPath.startsWith(`academia/tutor/${entry.id}/`))await deleteBlob(blobPath);
       const count=job[`${kind}Parts`];
       if(Number.isInteger(count) && count>0 && count<=54)
