@@ -20,6 +20,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "@vercel/blob": "2.9.0",
     "@vercel/functions": "3.12.0",
+    "@vercel/schedules": "^0.0.4",
     "@vitejs/plugin-react": "^6.1.1",
     "dotenv": "^17.2.3",
     "edge-tts-universal": "^1.4.0",

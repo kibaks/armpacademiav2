@@ -42,7 +42,17 @@
       ]
     }
   ],
+  "schedules": {
+    "engine-keepalive": {
+      "schedule": "*/15 7-16 * * 1-5",
+      "timezone": "Africa/Kinshasa",
+      "function": "api/engine-keepalive"
+    }
+  },
   "functions": {
+    "api/engine-keepalive.js": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    },
     "api/index.js": {
       "includeFiles": "{dist/api.mjs,public/assets/tutrice-portrait-v1.jpg,node_modules/nodemailer/**}",
       "maxDuration": 300
