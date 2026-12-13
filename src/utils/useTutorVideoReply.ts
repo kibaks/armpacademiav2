@@ -1,4 +1,4 @@
-import { createTutorVideoSequence, splitTutorVideoText } from './tutorVideoSequence';
+import { createTutorVideoSequence, splitTutorVideoText, tutorVideoSegmentSignal } from './tutorVideoSequence';
 import { createTutorVideoReplayCache } from './tutorVideoReplayCache';
 import type {TutorVideoContext} from './tutorReplyStoryboard';
 import { type TutorLanguage } from '../../shared/tutorLanguages';
@@ -69,14 +69,14 @@ export function useTutorVideoReply(persona: string, active = true, owner = '') {
     if (settings.provider === 'veo' && (text.length > (settings.maxTextLength || 140) || text.trim().split(/\s+/).length > 22)) return false;
     lastRequest.current = { text, voice, language, context };
     const abort = new AbortController();controller.current = abort;
-    const deadline = AbortSignal.timeout(10 * 60 * 1000);
-    const signal = AbortSignal.any([abort.signal, deadline]);
-    const current = () => !signal.aborted && run === generation.current;
+    // Each part has its own time budget: a long answer is several parts played one after another,
+    // so a single deadline for the whole answer cut long explanations off midway.
+    const current = () => !abort.signal.aborted && run === generation.current;
     const parts = settings.provider === 'veo' ? [text] : splitTutorVideoText(text);
     const weights=parts.map(part=>part.trim().split(/\s+/).length),totalWeight=weights.reduce((a,b)=>a+b,0);
     const key=(index:number)=>JSON.stringify([owner,text,voice,language,context,index]);
     const fail=(error:unknown)=>{
-      if(run===generation.current && !abort.signal.aborted) setState({status:'error',error:deadline.aborted?'La vidéo prend trop de temps. Vous pouvez écouter la réponse en audio.':error instanceof Error?error.message:'La vidéo est indisponible.'});
+      if(run===generation.current && !abort.signal.aborted) setState({status:'error',error:error instanceof DOMException&&error.name==='TimeoutError'?'La vidéo prend trop de temps. Vous pouvez écouter la réponse en audio.':error instanceof Error?error.message:'La vidéo est indisponible.'});
     };
     const stage=(value:'voice'|'warming'|'render',index:number)=>{
       if(current() && index===queue.index) setState(previous=>previous.status==='ready'?previous:{status:'loading',stage:value,segmentIndex:index,segmentCount:parts.length});
@@ -85,6 +85,8 @@ export function useTutorVideoReply(persona: string, active = true, owner = '') {
     const prepare=async(part:string,index:number):Promise<PreparedTutorVideo>=>{
       const cached=owner?replay.current?.get(key(index)):undefined;
       if(cached)return {url:cached};
+      const signal=tutorVideoSegmentSignal(abort.signal);
+      const alive=()=>current()&&!signal.aborted;
       stage('voice',index);
       const response=await authenticatedFetch('/api/ai/tutor-video',{
         method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:part,persona:voice,language,retry:true,progressive:stream}),signal,
@@ -92,13 +94,14 @@ export function useTutorVideoReply(persona: string, active = true, owner = '') {
       const data=await response.json();
       if(!response.ok)throw Error(data.error||'La vidéo est indisponible.');
       let result=data,failedPolls=0;const pollingStarted=Date.now();
-      while(current()) {
+      while(alive()) {
         stage(result.status==='WARMING'?'warming':'render',index);
         if(result.status==='FAILED')throw Error(result.error||'La vidéo est indisponible.');
         if(result.status==='COMPLETED'||result.status==='STREAMING') {
           if(typeof result.videoUrl!=='string')throw Error('Vidéo indisponible.');
           if(result.status==='STREAMING'&&stream) {
-            const url=openTutorVideoStream(result.videoUrl,signal,()=>{if(current())void start(text,voice,false,alongsideAudio,automaticPlayback,language,context);}, result.videoUrl.startsWith('/api/') ? authenticatedFetch : fetch);
+            // The stream lasts as long as playback: only stopping the reply closes it.
+            const url=openTutorVideoStream(result.videoUrl,abort.signal,()=>{if(current())void start(text,voice,false,alongsideAudio,automaticPlayback,language,context);}, result.videoUrl.startsWith('/api/') ? authenticatedFetch : fetch);
             pendingUrls.current.add(url);
             return {url,progressive:true,audioUrl:result.audioUrl,durationSeconds:result.durationSeconds};
           }
@@ -108,25 +111,26 @@ export function useTutorVideoReply(persona: string, active = true, owner = '') {
             if(!media.ok||!media.headers.get('content-type')?.includes('video/mp4'))throw Error('Vidéo indisponible.');
             const blob=await media.blob();
             if(blob.size>24_000_000)throw Error('Vidéo trop volumineuse.');
-            if(!current())throw new DOMException('Aborted','AbortError');
+            if(!alive())throw new DOMException('Aborted','AbortError');
             url=URL.createObjectURL(blob);pendingUrls.current.add(url);
           } else if(!url.startsWith('https://'))throw Error('Vidéo indisponible.');
           return {url,audioUrl:result.audioUrl,durationSeconds:result.durationSeconds};
         }
         if(result!==data||failedPolls>0)await new Promise<void>((resolve,reject)=>{
-          const onAbort=()=>{window.clearTimeout(timer);reject(new DOMException('Aborted','AbortError'));};
+          const onAbort=()=>{window.clearTimeout(timer);reject(signal.reason instanceof DOMException?signal.reason:new DOMException('Aborted','AbortError'));};
           const interval=result.status==='WARMING'?5000:settings.provider==='musetalk'?(Date.now()-pollingStarted<10000?400:1500):settings.provider==='huggingface'?1500:3500;
           const timer=window.setTimeout(()=>{signal.removeEventListener('abort',onAbort);resolve();},interval);
           signal.addEventListener('abort',onAbort,{once:true});if(signal.aborted)onAbort();
         });
         let statusResponse:Response;
         try {statusResponse=await authenticatedFetch(`/api/ai/tutor-video/${encodeURIComponent(data.id)}${stream?'?progressive=1':''}`,{signal});}
-        catch(error){if(current()&&++failedPolls<=3)continue;throw error;}
+        catch(error){if(alive()&&++failedPolls<=3)continue;throw error;}
         result=await statusResponse.json().catch(()=>({}));
         if(statusResponse.status>=500&&++failedPolls<=3){result={};continue;}
         if(!statusResponse.ok)throw Error(result.error||'La vidéo est indisponible.');
         failedPolls=0;
       }
+      if(signal.reason instanceof DOMException&&signal.reason.name==='TimeoutError')throw signal.reason;
       throw new DOMException('Aborted','AbortError');
     };
     const queue=createTutorVideoSequence(parts,prepare);
@@ -137,6 +141,8 @@ export function useTutorVideoReply(persona: string, active = true, owner = '') {
       objectUrl.current=media.url;
       setState({status:'ready',...media,manualPlayback:alongsideAudio&&deferPlayback.current,segmentIndex:queue.index,segmentCount:parts.length,
         progressOffset:weights.slice(0,queue.index).reduce((a,b)=>a+b,0)/totalWeight,progressScale:weights[queue.index]/totalWeight});
+      // Start the next part while this one waits or plays, so the engine never sits idle between parts.
+      queue.prefetch();
     };
     sequence.current={
       prefetch:()=>{if(current())queue.prefetch();},

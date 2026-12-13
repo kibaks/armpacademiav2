@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {createTutorVideoSequence,splitTutorVideoText} from '../src/utils/tutorVideoSequence';
+import {createTutorVideoSequence,splitTutorVideoText,tutorVideoSegmentSignal,TUTOR_VIDEO_SEGMENT_TIMEOUT_MS} from '../src/utils/tutorVideoSequence';
 
 test('long narration preserves every word, condition and accent; short replies remain one video',()=>{
  const sentence='Les prestations intellectuelles constituent un type de marché public. Conservez les conditions et les exceptions ; ne changez aucun montant ni délai. ';
@@ -31,4 +31,15 @@ test('a medium explanation starts with one short complete sentence while keeping
  assert.ok(text.length<420);assert.ok(text.length>180);
  const parts=splitTutorVideoText(text);
  assert.deepEqual(parts,[first,next]);assert.equal(parts.join(' '),text);
+});
+
+test('each part of a long answer gets its own time budget, and stopping the reply ends it',async()=>{
+ const stop=new AbortController();
+ const first=tutorVideoSegmentSignal(stop.signal,20);
+ await new Promise(resolve=>setTimeout(resolve,40));
+ assert.ok(first.aborted);assert.equal((first.reason as DOMException).name,'TimeoutError');
+ // A part requested after the first one timed out still has its full budget.
+ const next=tutorVideoSegmentSignal(stop.signal,20);assert.equal(next.aborted,false);
+ stop.abort();assert.ok(next.aborted);assert.notEqual((next.reason as DOMException)?.name,'TimeoutError');
+ assert.ok(TUTOR_VIDEO_SEGMENT_TIMEOUT_MS>13*60*1000);
 });
