@@ -20,6 +20,12 @@ export function splitTutorVideoText(text: string): string[] {
   return parts;
 }
 
+/** Per-part budget. It covers the engine waking up (8 to 13 min on a T4) plus one part's generation. */
+export const TUTOR_VIDEO_SEGMENT_TIMEOUT_MS=15*60*1000;
+export function tutorVideoSegmentSignal(stop:AbortSignal,timeoutMs=TUTOR_VIDEO_SEGMENT_TIMEOUT_MS) {
+  return AbortSignal.any([stop,AbortSignal.timeout(timeoutMs)]);
+}
+
 /** One current segment and one lookahead. Prefetch failures surface at the boundary. */
 export function createTutorVideoSequence<T>(parts:string[],prepare:(text:string,index:number)=>Promise<T>) {
   let index=0;
