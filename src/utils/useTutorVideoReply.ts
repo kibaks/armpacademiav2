@@ -1,4 +1,4 @@
-import { createTutorVideoSequence, splitTutorVideoText, tutorVideoSegmentSignal } from './tutorVideoSequence';
+import { createTutorVideoSequence, createWarmingWatch, splitTutorVideoText, TutorEngineAsleepError, tutorVideoSegmentSignal } from './tutorVideoSequence';
 import { createTutorVideoReplayCache } from './tutorVideoReplayCache';
 import type {TutorVideoContext} from './tutorReplyStoryboard';
 import { type TutorLanguage } from '../../shared/tutorLanguages';
@@ -76,6 +76,12 @@ export function useTutorVideoReply(persona: string, active = true, owner = '') {
     const weights=parts.map(part=>part.trim().split(/\s+/).length),totalWeight=weights.reduce((a,b)=>a+b,0);
     const key=(index:number)=>JSON.stringify([owner,text,voice,language,context,index]);
     const fail=(error:unknown)=>{
+      if(error instanceof TutorEngineAsleepError && run===generation.current && !abort.signal.aborted) {
+        // The learner hears the answer now instead of waiting for the GPU engine to wake up.
+        stop();
+        void speechService.play(text, `video-audio-${Date.now()}`, { voice, language });
+        return;
+      }
       if(run===generation.current && !abort.signal.aborted) setState({status:'error',error:error instanceof DOMException&&error.name==='TimeoutError'?'La vidéo prend trop de temps. Vous pouvez écouter la réponse en audio.':error instanceof Error?error.message:'La vidéo est indisponible.'});
     };
     const stage=(value:'voice'|'warming'|'render',index:number)=>{
@@ -94,8 +100,11 @@ export function useTutorVideoReply(persona: string, active = true, owner = '') {
       const data=await response.json();
       if(!response.ok)throw Error(data.error||'La vidéo est indisponible.');
       let result=data,failedPolls=0;const pollingStarted=Date.now();
+      const asleep=createWarmingWatch();
       while(alive()) {
         stage(result.status==='WARMING'?'warming':'render',index);
+        // Only the opening part falls back: later parts already have the video playing.
+        if(index===0&&asleep(result.status==='WARMING'))throw new TutorEngineAsleepError();
         if(result.status==='FAILED')throw Error(result.error||'La vidéo est indisponible.');
         if(result.status==='COMPLETED'||result.status==='STREAMING') {
           if(typeof result.videoUrl!=='string')throw Error('Vidéo indisponible.');

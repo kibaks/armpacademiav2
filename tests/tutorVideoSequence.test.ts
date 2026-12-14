@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {createTutorVideoSequence,splitTutorVideoText,tutorVideoSegmentSignal,TUTOR_VIDEO_SEGMENT_TIMEOUT_MS} from '../src/utils/tutorVideoSequence';
+import {createTutorVideoSequence,createWarmingWatch,splitTutorVideoText,TutorEngineAsleepError,TUTOR_VIDEO_WARMING_FALLBACK_MS,tutorVideoSegmentSignal,TUTOR_VIDEO_SEGMENT_TIMEOUT_MS} from '../src/utils/tutorVideoSequence';
 
 test('long narration preserves every word, condition and accent; short replies remain one video',()=>{
  const sentence='Les prestations intellectuelles constituent un type de marché public. Conservez les conditions et les exceptions ; ne changez aucun montant ni délai. ';
@@ -42,4 +42,14 @@ test('each part of a long answer gets its own time budget, and stopping the repl
  const next=tutorVideoSegmentSignal(stop.signal,20);assert.equal(next.aborted,false);
  stop.abort();assert.ok(next.aborted);assert.notEqual((next.reason as DOMException)?.name,'TimeoutError');
  assert.ok(TUTOR_VIDEO_SEGMENT_TIMEOUT_MS>13*60*1000);
+});
+
+test('a reply switches to audio only after the engine has kept waking up for 30 seconds',()=>{
+ let t=0;const asleep=createWarmingWatch(30_000,()=>t);
+ assert.equal(asleep(true),false);t=29_000;assert.equal(asleep(true),false);
+ // A rendering engine is awake: a normal 40-second first part never falls back.
+ t=35_000;assert.equal(asleep(false),false);t=60_000;assert.equal(asleep(false),false);
+ assert.equal(asleep(true),false);t=90_000;assert.equal(asleep(true),true);
+ assert.equal(new TutorEngineAsleepError().name,'TutorEngineAsleepError');
+ assert.equal(TUTOR_VIDEO_WARMING_FALLBACK_MS,30_000);
 });

@@ -26,6 +26,20 @@ export function tutorVideoSegmentSignal(stop:AbortSignal,timeoutMs=TUTOR_VIDEO_S
   return AbortSignal.any([stop,AbortSignal.timeout(timeoutMs)]);
 }
 
+/** How long a learner waits for a sleeping engine before the reply switches to audio. */
+export const TUTOR_VIDEO_WARMING_FALLBACK_MS=30_000;
+/** Raised when the engine is still waking up: the reply is read in audio instead of making the learner wait. */
+export class TutorEngineAsleepError extends Error { constructor(){super('Le moteur vidéo se réveille : la réponse est lue en audio.');this.name='TutorEngineAsleepError';} }
+/** Tracks continuous WARMING time; an answered poll (render, streaming, completed) resets it. */
+export function createWarmingWatch(limitMs=TUTOR_VIDEO_WARMING_FALLBACK_MS,now:()=>number=Date.now) {
+  let since:number|null=null;
+  return (warming:boolean)=>{
+    if(!warming){since=null;return false;}
+    since??=now();
+    return now()-since>=limitMs;
+  };
+}
+
 /** One current segment and one lookahead. Prefetch failures surface at the boundary. */
 export function createTutorVideoSequence<T>(parts:string[],prepare:(text:string,index:number)=>Promise<T>) {
   let index=0;
