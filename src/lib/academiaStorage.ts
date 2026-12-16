@@ -106,6 +106,26 @@ export async function uploadFile(file: File, opts: UploadOptions = {}): Promise<
   });
   const ticket = await response.json();
   if (!response.ok) throw new Error(ticket.message || ticket.error || 'Autorisation d’upload refusée.');
+  if(ticket.provider==='neon') {
+    // The API receives the file and stores it in Neon Object Storage (the Vercel Blob store is suspended).
+    const data=await new Promise<any>((resolve,reject)=>{
+      const xhr=new XMLHttpRequest();
+      xhr.open('PUT',ticket.uploadUrl);xhr.timeout=300000;
+      xhr.setRequestHeader('Authorization',authorization.Authorization);
+      xhr.setRequestHeader('Content-Type','application/octet-stream');
+      xhr.upload.onprogress=e=>{if(e.lengthComputable)opts.onProgress?.(Math.min(99,Math.round(e.loaded/e.total*100)));};
+      xhr.onload=()=>{
+        const payload=(()=>{try{return JSON.parse(xhr.responseText||'{}');}catch{return {};}})();
+        if(xhr.status<200||xhr.status>=300||!payload.data?.url)reject(new Error(payload.message||'Upload refusé ('+xhr.status+').'));else resolve(payload.data);
+      };
+      xhr.onerror=()=>reject(new Error('Connexion au serveur de fichiers interrompue. Réessayez.'));
+      xhr.ontimeout=()=>reject(new Error('Délai d’upload dépassé. Réessayez.'));
+      xhr.onabort=()=>reject(new Error('Upload annulé.'));
+      xhr.send(file);
+    });
+    if(auth.currentUser!==user)throw new Error('La session a changé.');
+    opts.onProgress?.(100);return data as AcademiaFile;
+  }
   if(ticket.provider==='vercel-blob') {
     await uploadToBlob(ticket.pathname,file,{access:'private',handleUploadUrl:API+'/blob-upload',headers:authorization,clientPayload:JSON.stringify({id:ticket.id}),contentType:ticket.contentType,multipart:file.size>8*1024*1024,onUploadProgress:event=>opts.onProgress?.(Math.min(99,Math.round(event.percentage)))});
     if(auth.currentUser!==user)throw new Error('La session a changé.');
