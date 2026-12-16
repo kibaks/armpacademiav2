@@ -59,10 +59,20 @@ export function quickAcronymReply(question: string): string | null {
   return Object.entries(acronyms).map(([key, value]) => `${key} signifie « ${value} ».`).join('\n\n');
 }
 
-export function quickTutorReply(question: string): string | null {
+/** Several natural openings, so a greeting never sounds like a recorded message. */
+export const TUTOR_GREETING_FOLLOWUPS = [
+  'Quelle notion de la commande publique souhaitez-vous comprendre ?',
+  'Sur quoi travaillez-vous aujourd’hui ?',
+  'Ravie de vous retrouver. Par quoi commençons-nous ?',
+  'Une question sur un dossier, une procédure ou un texte ? Je vous écoute.',
+  'Qu’aimeriez-vous éclaircir aujourd’hui ?',
+];
+
+export function quickTutorReply(question: string, random: () => number = Math.random): string | null {
   const normalized = normalizeTutorQuestion(question);
   if (/^(?:bonjour|bonsoir|salut|coucou)(?:[\s,]+(?:a[iï]sha|madame|maman))?[.!?\s]*$/i.test(normalized)) {
-    return `${/^bonsoir/i.test(normalized) ? 'Bonsoir' : 'Bonjour'} ! Quelle notion de la commande publique souhaitez-vous comprendre ?`;
+    const hello = /^bonsoir/i.test(normalized) ? 'Bonsoir' : 'Bonjour';
+    return `${hello} ! ${TUTOR_GREETING_FOLLOWUPS[Math.floor(random() * TUTOR_GREETING_FOLLOWUPS.length)]}`;
   }
   return quickAcronymReply(question);
 }

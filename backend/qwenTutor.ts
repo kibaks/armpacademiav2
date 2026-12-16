@@ -8,7 +8,12 @@ import { TUTOR_RESPONSE_POLICY } from '../shared/tutorReplyPolicy.js';
 
 /** Hugging Face Inference Providers: always-on Qwen models billed per token, no GPU wake-up. */
 export const HF_ROUTER_URL = 'https://router.huggingface.co/v1/chat/completions';
-export const DEFAULT_HF_ROUTER_MODEL = 'Qwen/Qwen3-14B';
+// Larger instruction model: more precise legal French than Qwen3-14B, still billed per token (no GPU to wake).
+export const DEFAULT_HF_ROUTER_MODEL = 'Qwen/Qwen3-235B-A22B-Instruct-2507';
+/** Hybrid Qwen3 models reason before answering unless told /no_think; "Instruct" models never do. */
+export const hybridThinkingModel = (model: string) => !/instruct/i.test(model);
+/** Some variety in wording; legal facts stay bound to the provided excerpts by the policy. */
+export const TUTOR_TEMPERATURE = 0.55;
 export function qwenTutorLabel(env: NodeJS.ProcessEnv = process.env) {
   if (env.TUTOR_LLM_PROVIDER === 'hf-router') return (env.TUTOR_LLM_MODEL || DEFAULT_HF_ROUTER_MODEL).split(':')[0].split('/').pop()!.toLowerCase();
   return env.TUTOR_LLM_PROVIDER === 'huggingface' ? 'qwen3-4b-instruct-2507' : 'qwen2.5-7b-instruct';
@@ -48,8 +53,8 @@ async function requestReply(config: NonNullable<ReturnType<typeof qwenTutorConfi
     const response = await fetcher(config.url, {
       method: 'POST', redirect: 'error', signal,
       headers: { 'content-type': 'application/json', authorization: `Bearer ${config.key}` },
-      // /no_think disables Qwen3 reasoning: faster, cheaper, and nothing hidden is read aloud.
-      body: JSON.stringify({ model: config.model, messages: [{ role: 'system', content: system }, { role: 'user', content: prompt + '\n/no_think' }], max_tokens: authoring ? 900 : 700, temperature: 0.2, top_p: 0.9, stream: false }),
+      // /no_think disables hybrid Qwen3 reasoning: faster, cheaper, and nothing hidden is read aloud.
+      body: JSON.stringify({ model: config.model, messages: [{ role: 'system', content: system }, { role: 'user', content: prompt + (hybridThinkingModel(config.model) ? '\n/no_think' : '') }], max_tokens: authoring ? 900 : 700, temperature: authoring ? 0.2 : TUTOR_TEMPERATURE, top_p: 0.9, stream: false }),
     });
     if (!response.ok) throw new Error(`QWEN_HTTP_${response.status}`);
     const data = await response.json();

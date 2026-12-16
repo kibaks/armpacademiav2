@@ -35,3 +35,9 @@ test('a greeting is answered directly without repeating a previous legal topic',
  assert.match(quickTutorReply('bsr')!, /^Bonsoir !/);
  assert.equal(quickTutorReply('Bonjour, le DAO est obligatoire ?'), null);
 });
+
+test('greetings vary their follow-up while keeping Bonjour or Bonsoir',()=>{
+ const replies=new Set([0,0.25,0.5,0.75,0.99].map(r=>quickTutorReply('Bonjour Aïsha',()=>r)));
+ assert.ok(replies.size>=4);for(const reply of replies)assert.match(reply!,/^Bonjour ! \S/);
+ assert.match(quickTutorReply('bonsoir',()=>0.6)!,/^Bonsoir ! /);
+});
