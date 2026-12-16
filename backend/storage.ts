@@ -1,4 +1,5 @@
 import { createBlobStorageRouter, blobStorageConfigured } from './blobStorage.js';
+import { neonStorageConfigured } from './neonStorage.js';
 import express, { Router, type RequestHandler } from 'express';
 import { randomUUID } from 'node:crypto';
 import { authenticate } from './admin.js';
@@ -60,5 +61,5 @@ export function createStorageRouter(dependencies: { authenticate?: RequestHandle
 }
 const legacyStorageRouter=createStorageRouter(),vercelBlobRouter=createBlobStorageRouter();
 export const storageRouter=Router();
-storageRouter.use((req,res,next)=>blobStorageConfigured()?vercelBlobRouter(req,res,next):next());
+storageRouter.use((req,res,next)=>blobStorageConfigured()||neonStorageConfigured()?vercelBlobRouter(req,res,next):next());
 storageRouter.use(legacyStorageRouter);
