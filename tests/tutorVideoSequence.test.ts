@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {createTutorVideoSequence,createWarmingWatch,splitTutorVideoText,TutorEngineAsleepError,TUTOR_VIDEO_WARMING_FALLBACK_MS,tutorVideoSegmentSignal,TUTOR_VIDEO_SEGMENT_TIMEOUT_MS} from '../src/utils/tutorVideoSequence';
+import {createTutorVideoSequence,createWarmingWatch,readReplyInAudio,splitTutorVideoText,TutorEngineAsleepError,TUTOR_VIDEO_WARMING_FALLBACK_MS,tutorVideoSegmentSignal,TUTOR_VIDEO_SEGMENT_TIMEOUT_MS} from '../src/utils/tutorVideoSequence';
 
 test('long narration preserves every word, condition and accent; short replies remain one video',()=>{
  const sentence='Les prestations intellectuelles constituent un type de marché public. Conservez les conditions et les exceptions ; ne changez aucun montant ni délai. ';
@@ -52,4 +52,12 @@ test('a reply switches to audio only after the engine has kept waking up for 30 
  assert.equal(asleep(true),false);t=90_000;assert.equal(asleep(true),true);
  assert.equal(new TutorEngineAsleepError().name,'TutorEngineAsleepError');
  assert.equal(TUTOR_VIDEO_WARMING_FALLBACK_MS,30_000);
+});
+
+test('before any video is shown, an unavailable engine is read in audio; a stop by the learner or a later part is not',()=>{
+ assert.equal(readReplyInAudio(new Error('Private Space unavailable'),false),true);
+ assert.equal(readReplyInAudio(new TutorEngineAsleepError(),false),true);
+ assert.equal(readReplyInAudio(new DOMException('Timeout','TimeoutError'),false),true);
+ assert.equal(readReplyInAudio(new DOMException('Aborted','AbortError'),false),false);
+ assert.equal(readReplyInAudio(new Error('La vidéo est indisponible.'),true),false);
 });

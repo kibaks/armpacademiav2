@@ -40,6 +40,12 @@ export function createWarmingWatch(limitMs=TUTOR_VIDEO_WARMING_FALLBACK_MS,now:(
   };
 }
 
+/** Before any video is on screen, an unavailable engine (asleep, paused, failed, too slow) means the reply is read in audio. A stop by the learner never does. */
+export function readReplyInAudio(error:unknown,videoShown:boolean) {
+  if(videoShown)return false;
+  return !(error instanceof DOMException&&error.name==='AbortError');
+}
+
 /** One current segment and one lookahead. Prefetch failures surface at the boundary. */
 export function createTutorVideoSequence<T>(parts:string[],prepare:(text:string,index:number)=>Promise<T>) {
   let index=0;

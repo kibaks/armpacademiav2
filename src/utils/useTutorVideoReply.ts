@@ -1,4 +1,4 @@
-import { createTutorVideoSequence, createWarmingWatch, splitTutorVideoText, TutorEngineAsleepError, tutorVideoSegmentSignal } from './tutorVideoSequence';
+import { createTutorVideoSequence, createWarmingWatch, readReplyInAudio, splitTutorVideoText, TutorEngineAsleepError, tutorVideoSegmentSignal } from './tutorVideoSequence';
 import { createTutorVideoReplayCache } from './tutorVideoReplayCache';
 import type {TutorVideoContext} from './tutorReplyStoryboard';
 import { type TutorLanguage } from '../../shared/tutorLanguages';
@@ -75,9 +75,10 @@ export function useTutorVideoReply(persona: string, active = true, owner = '') {
     const parts = settings.provider === 'veo' ? [text] : splitTutorVideoText(text);
     const weights=parts.map(part=>part.trim().split(/\s+/).length),totalWeight=weights.reduce((a,b)=>a+b,0);
     const key=(index:number)=>JSON.stringify([owner,text,voice,language,context,index]);
+    let videoShown=false;
     const fail=(error:unknown)=>{
-      if(error instanceof TutorEngineAsleepError && run===generation.current && !abort.signal.aborted) {
-        // The learner hears the answer now instead of waiting for the GPU engine to wake up.
+      if(readReplyInAudio(error,videoShown) && run===generation.current && !abort.signal.aborted) {
+        // No video yet (engine waking up, paused or unavailable): the learner hears the answer now instead of an error.
         stop();
         void speechService.play(text, `video-audio-${Date.now()}`, { voice, language });
         return;
@@ -145,7 +146,7 @@ export function useTutorVideoReply(persona: string, active = true, owner = '') {
     const queue=createTutorVideoSequence(parts,prepare);
     const show=(media:PreparedTutorVideo)=>{
       if(!current())return;
-      releaseMedia();pendingUrls.current.delete(media.url);
+      videoShown=true;releaseMedia();pendingUrls.current.delete(media.url);
       if(owner&&!media.progressive)replay.current?.remember(key(queue.index),media.url);
       objectUrl.current=media.url;
       setState({status:'ready',...media,manualPlayback:alongsideAudio&&deferPlayback.current,segmentIndex:queue.index,segmentCount:parts.length,
